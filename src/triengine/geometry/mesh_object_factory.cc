@@ -166,7 +166,8 @@ namespace triengine::geometry
         const float radius,
         const float height,
         const int resolution,
-        const int split)
+        const int split,
+        const bool capped)
     {
         TRIENGINE_ASSERT(radius > 0);
         TRIENGINE_ASSERT(height > 0);
@@ -179,6 +180,15 @@ namespace triengine::geometry
         auto& triangle_indices = mesh->triangle_indices;
 
         const int sector_count = resolution; // longitude, # of slices of the base circle
+
+        // The side, then (if capped) each end as a center and a rim of its own;
+        // the ends need their own vertices for the flat normal.
+        const size_t num_vertices = static_cast<size_t>(split + 1) * (sector_count + 1) + (capped ? 2 * static_cast<size_t>(sector_count + 1) : 0);
+        const size_t num_triangles = 2 * static_cast<size_t>(split) * sector_count + (capped ? 2 * static_cast<size_t>(sector_count) : 0);
+        vertex_positions.reserve(num_vertices);
+        vertex_normals.reserve(num_vertices);
+        triangle_indices.reserve(num_triangles);
+
         const float sector_step = 2 * math::pi<float>() / sector_count;
         const float height_step = height / split; // height of each split segment
         const float base_radius_inv = 1.0f / radius;    // normal
@@ -213,7 +223,6 @@ namespace triengine::geometry
             //  |  / |
             //  | /  |
             //  k2--k2+1
-            // NOTE: Only side surface is needed for our case
             uint32_t k1 = i * (sector_count + 1); // beginning of the current level
             uint32_t k2 = k1 + sector_count + 1;  // beginning of the next(up) level
             for (int j = 0; j < sector_count; ++j, ++k1, ++k2) {
@@ -225,6 +234,32 @@ namespace triengine::geometry
             }
         }
 
+        if (capped) {
+            for (const float side : { -1.0f, 1.0f }) {
+                const vec3_f32 normal{ 0.0f, 0.0f, side };
+                const float end_z = side * height / 2;
+                const int32_t center = static_cast<int32_t>(vertex_positions.size());
+                vertex_positions.emplace_back(0.0f, 0.0f, end_z);
+                vertex_normals.push_back(normal);
+                for (int j = 0; j < sector_count; ++j) {
+                    sector_angle = j * sector_step;
+                    vertex_positions.emplace_back(radius * std::cos(sector_angle), radius * std::sin(sector_angle), end_z);
+                    vertex_normals.push_back(normal);
+                }
+                // A fan, counter-clockwise seen from outside.
+                for (int j = 0; j < sector_count; ++j) {
+                    const int32_t from = center + 1 + j;
+                    const int32_t to = center + 1 + (j + 1) % sector_count;
+                    if (side > 0.0f) {
+                        triangle_indices.emplace_back(center, from, to);
+                    } else {
+                        triangle_indices.emplace_back(center, to, from);
+                    }
+                }
+            }
+        }
+
+        TRIENGINE_ASSERT(vertex_positions.size() == num_vertices && triangle_indices.size() == num_triangles);
         return mesh;
     }
 

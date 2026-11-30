@@ -353,11 +353,13 @@ namespace triengine::geometry
         /// \param height defines the height of the cylinder.
         /// \param resolution defines that the circle will be split into resolution segments.
         /// \param split defines that the height will be split into split segments.
+        /// \param capped closes both ends with flat disks; `false` gives the side surface alone.
         static std::shared_ptr<mesh_object> create_cylinder(
             float radius = 0.1f,
             float height = 1.0f,
             int resolution = 20,
-            int split = 1
+            int split = 1,
+            bool capped = false
         );
 
         /// Factory function to create a cone mesh
