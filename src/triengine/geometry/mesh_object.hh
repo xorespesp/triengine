@@ -295,6 +295,7 @@ namespace triengine::geometry
                 for (vec3_i32& t : triangle_indices) { std::swap(t.y(), t.z()); }
             }
 
+            this->mark_dirty();
             this->set_model(math::mat4_identity<float>());
         }
 

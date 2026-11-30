@@ -142,31 +142,17 @@ namespace triengine::geometry
             this->_on_model_changed();
         }
 
-        /// NOTE: Derived classes are responsible for implementing it.
-        virtual void apply_model_in_place() {
-            TRIENGINE_PANIC("not implemented");
-        }
+        /// Bakes the model matrix into the geometry, then resets it to identity.
+        virtual void apply_model_in_place() = 0;
 
         /// Returns min bounds for geometry coordinates.
-        /// NOTE: Derived classes are responsible for implementing it.
-        virtual vec3_f32 get_min_bound() const {
-            TRIENGINE_PANIC("not implemented");
-            //return math::vec3_all(0.0f);
-        }
+        virtual vec3_f32 get_min_bound() const = 0;
 
         /// Returns max bounds for geometry coordinates.
-        /// NOTE: Derived classes are responsible for implementing it.
-        virtual vec3_f32 get_max_bound() const {
-            TRIENGINE_PANIC("not implemented");
-            //return math::vec3_all(0.0f);
-        }
-        
+        virtual vec3_f32 get_max_bound() const = 0;
+
         /// Returns the center of the geometry coordinates.
-        /// NOTE: Derived classes are responsible for implementing it.
-        virtual vec3_f32 get_center() const {
-            TRIENGINE_PANIC("not implemented");
-            //return math::vec3_all(0.0f);
-        }
+        virtual vec3_f32 get_center() const = 0;
 
     protected:
         /// Compute min bound of a list points.

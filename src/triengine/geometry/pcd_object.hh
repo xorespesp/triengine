@@ -134,7 +134,16 @@ namespace triengine::geometry
         );
 
         void apply_model_in_place() override {
-            TRIENGINE_PANIC("not implemented");
+            const mat4_f32& model_mat = this->get_model();
+            for (vec3_f32& p : points) {
+                p = (model_mat * p.homogeneous()).head<3>();
+            }
+            const mat3_f32 normal_mat = mat3_f32(model_mat.block<3, 3>(0, 0)).inverse().transpose();
+            for (vec3_f32& n : normals) {
+                n = (normal_mat * n).normalized();
+            }
+            this->mark_dirty();
+            this->set_model(math::mat4_identity<float>());
         }
 
         vec3_f32 get_min_bound() const override {
