@@ -82,12 +82,12 @@ namespace
 
             auto box = triengine::geometry::mesh_object::create_box(0.6f, 0.6f, 0.6f);
             box->paint_uniform_color(triengine::color3_f32{ 0.85f, 0.35f, 0.25f });
-            box->translate(triengine::vec3_f32{ -0.8f, 0.3f, 0.0f }, true);
+            box->translate_in_parent(triengine::vec3_f32{ -0.8f, 0.3f, 0.0f });
             scn->add_geometry(box);
 
             auto sphere = triengine::geometry::mesh_object::create_sphere(0.35f);
             sphere->paint_uniform_color(triengine::color3_f32{ 0.25f, 0.55f, 0.85f });
-            sphere->translate(triengine::vec3_f32{ 0.8f, 0.35f, 0.0f }, true);
+            sphere->translate_in_parent(triengine::vec3_f32{ 0.8f, 0.35f, 0.0f });
             scn->add_geometry(sphere);
 
             scn->add_label_3d("scene only", triengine::vec3_f32{ 0.0f, 1.2f, 0.0f }, 0.15f, triengine::color3_f32{ 1.0f, 1.0f, 1.0f });

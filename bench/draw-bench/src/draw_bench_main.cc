@@ -302,8 +302,8 @@ namespace
 
             const triengine::vec3_f32 axis = triengine::vec3_f32{ signed_unit(rng), signed_unit(rng), signed_unit(rng) }.normalized();
             const float angle = unit(rng) * 3.14159265f;
-            box->rotate(triengine::quat_f32{ Eigen::AngleAxisf{ angle, axis } });
-            box->translate(triengine::vec3_f32{
+            box->set_rotation(triengine::quat_f32{ Eigen::AngleAxisf{ angle, axis } });
+            box->set_translation(triengine::vec3_f32{
                 kGridSpacing * static_cast<float>(x) - half_extent,
                 kGridSpacing * static_cast<float>(y) - half_extent,
                 kGridSpacing * static_cast<float>(z) - half_extent });
@@ -501,7 +501,7 @@ namespace
             const float advance = static_cast<float>(
                 std::fmod(kAnimatedRadiansPerFrame * static_cast<double>(_animated_frames++), 2.0 * triengine::math::kPi));
             for (const animated_object& animated : _animated_objects) {
-                animated.object->rotate(triengine::quat_f32{ Eigen::AngleAxisf{ animated.initial_angle + advance, animated.axis } });
+                animated.object->set_rotation(triengine::quat_f32{ Eigen::AngleAxisf{ animated.initial_angle + advance, animated.axis } });
             }
         }
 

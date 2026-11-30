@@ -6,10 +6,6 @@
 
 #include <string>
 
-// Refs:
-// https://github.com/isl-org/Open3D/blob/main/cpp/open3d/geometry/Geometry.h
-// https://github.com/isl-org/Open3D/blob/main/cpp/open3d/geometry/Geometry3D.h
-
 namespace triengine::geometry
 {
     using geometry_object_id_t = uint64_t; // unique id
@@ -86,57 +82,63 @@ namespace triengine::geometry
             this->_on_model_changed();
         }
 
-        virtual void translate(
-            const vec3_f32& t,
-            const bool relative = false)
-        {
-            if (relative) {
-                mat4_f32 T{ math::mat4_identity<float>() }; // translation matrix
-                T.block<3, 1>(0, 3) = t;
-                _model = T * _model; // Apply translation to the model matrix
-            } else {
-                _model.block<3, 1>(0, 3) = t;
-            }
+        /// Sets the translation of the model matrix.
+        /// \param t translation
+        void set_translation(const vec3_f32& t) {
+            _model.block<3, 1>(0, 3) = t;
             this->_on_model_changed();
         }
 
-        virtual void rotate(
-            const mat3_f32& R,
-            const bool relative = false)
-        {
-            if (relative) {
-                mat4_f32 T{ math::mat4_identity<float>() };
-                T.block<3, 3>(0, 0) = R;
-                _model = T * _model; // Apply rotation to the model matrix
-            } else {
-                _model.block<3, 3>(0, 0) = R;
-            }
+        /// Sets the rotation of the model matrix, keeping its scale. Assumes no shear.
+        /// \param R rotation
+        void set_rotation(const mat3_f32& R);
+
+        /// \param Q rotation
+        void set_rotation(const quat_f32& Q) {
+            this->set_rotation(mat3_f32{ Q.toRotationMatrix() });
+        }
+
+        /// `model = T(t) * model`: moves along the parent (world) axes.
+        /// \param t translation
+        void translate_in_parent(const vec3_f32& t) {
+            this->transform_in_parent(math::extend_to_mat4(t));
+        }
+
+        /// `model = R * model`: rotates about the parent (world) origin.
+        /// \param R rotation
+        void rotate_in_parent(const mat3_f32& R) {
+            this->transform_in_parent(math::extend_to_mat4(R));
+        }
+
+        /// \param Q rotation
+        void rotate_in_parent(const quat_f32& Q) {
+            this->transform_in_parent(math::extend_to_mat4(Q));
+        }
+
+        /// `model = T * model`: `T` applies in the parent (world) space.
+        /// \param T transform
+        void transform_in_parent(const mat4_f32& T) {
+            _model = T * _model;
             this->_on_model_changed();
         }
 
-        virtual void rotate(
-            const quat_f32& Q,
-            const bool relative = false)
-        {
-            if (relative) {
-                mat4_f32 T{ math::mat4_identity<float>() };
-                T.block<3, 3>(0, 0) = Q.toRotationMatrix();
-                _model = T * _model; // Apply rotation to the model matrix
-            } else {
-                _model.block<3, 3>(0, 0) = Q.toRotationMatrix();
-            }
-            this->_on_model_changed();
+        /// Moves by `t` along the object's own axes; its scale does not apply.
+        /// \param t translation
+        void translate_local(const vec3_f32& t);
+
+        /// Rotates in place, about the object's own axes, keeping its scale. Assumes no shear.
+        /// \param R rotation
+        void rotate_local(const mat3_f32& R);
+
+        /// \param Q rotation
+        void rotate_local(const quat_f32& Q) {
+            this->rotate_local(mat3_f32{ Q.toRotationMatrix() });
         }
 
-        virtual void transform(
-            const mat4_f32& T,
-            const bool relative = false)
-        {
-            if (relative) {
-                _model = T * _model; // Combine the two model matrices
-            } else {
-                _model = T;
-            }
+        /// `model = model * T`: `T` applies in the object's own space.
+        /// \param T transform
+        void transform_local(const mat4_f32& T) {
+            _model = _model * T;
             this->_on_model_changed();
         }
 

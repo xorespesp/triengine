@@ -629,7 +629,7 @@ namespace demo
         // Each scene gets its own quad referencing the shared diffuse texture; the 2D quad
         // is unlit (flat), the 3D quad stays lit.
         _screen3d_quad = _create_screen_quad_mesh(_screen_tex_handle, specular_tex);
-        _screen3d_quad->translate(triengine::vec3_f32{ 0.0f, 1.25f, 2.0f });
+        _screen3d_quad->set_translation(triengine::vec3_f32{ 0.0f, 1.25f, 2.0f });
         screen3d_scene.add_geometry(_screen3d_quad);
 
         _screen2d_quad = _create_screen_quad_mesh(_screen_tex_handle, specular_tex);
@@ -642,7 +642,7 @@ namespace demo
         _overlay_mesh = triengine::geometry::mesh_object::create_box(1.0f, 1.0f, 1.0f);
         _overlay_mesh->set_name("overlay_box");
         _overlay_mesh->paint_uniform_color(triengine::color3_f32{ 0.9f, 0.5f, 0.2f });
-        _overlay_mesh->translate(triengine::vec3_f32{ 0.0f, 0.0f, kOverlayBoxDepth });
+        _overlay_mesh->set_translation(triengine::vec3_f32{ 0.0f, 0.0f, kOverlayBoxDepth });
         overlay_scene.add_geometry(_overlay_mesh);
         overlay_scene.get_render_config()->bg_image = _screen_tex_handle;
 

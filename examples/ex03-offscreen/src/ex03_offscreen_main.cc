@@ -76,8 +76,8 @@ namespace demo
                 R = Eigen::AngleAxisf(triengine::math::deg2rad(0.0f), Eigen::Vector3f::UnitZ())
                     * Eigen::AngleAxisf(triengine::math::deg2rad(180.0f), Eigen::Vector3f::UnitY())
                     * Eigen::AngleAxisf(triengine::math::deg2rad(-90.0f), Eigen::Vector3f::UnitX());
-                new_obj->rotate(R, true);
-                new_obj->translate(triengine::vec3_f32(0.0f, 0.5f, 0.0f), true);
+                new_obj->rotate_in_parent(R);
+                new_obj->translate_in_parent(triengine::vec3_f32(0.0f, 0.5f, 0.0f));
                 scn->add_geometry(new_obj);
                 _obj_texcolor_mesh = new_obj;
             }
@@ -171,7 +171,7 @@ namespace demo
                     R = Eigen::AngleAxisf(triengine::math::deg2rad(-90.0f), Eigen::Vector3f::UnitX()) *
                         Eigen::AngleAxisf(rotSpeed * dT, Eigen::Vector3f::UnitZ());
 
-                    _obj_texcolor_mesh->rotate(R);
+                    _obj_texcolor_mesh->set_rotation(R);
                 }
 
                 _renderer->render(

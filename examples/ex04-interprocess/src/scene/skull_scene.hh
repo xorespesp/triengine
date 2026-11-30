@@ -58,8 +58,8 @@ namespace scene
                 _skull_mesh->set_model(
                     math::scale(_skull_mesh->get_model(), vec3_f32(0.0125f, 0.0125f, 0.0125f)));
                 _skull_mesh->apply_model_in_place();
-                _skull_mesh->rotate(R, true);
-                _skull_mesh->translate(vec3_f32(0.0f, 0.5f, 0.0f), true);
+                _skull_mesh->rotate_in_parent(R);
+                _skull_mesh->translate_in_parent(vec3_f32(0.0f, 0.5f, 0.0f));
                 scn->add_geometry(_skull_mesh);
             }
 
@@ -74,8 +74,8 @@ namespace scene
                     math::scale(_skull_mesh2->get_model(), vec3_f32(0.0125f, 0.0125f, 0.0125f)));
                 _skull_mesh2->get_texture_shading_material()->alpha = 0.5f;
                 _skull_mesh2->apply_model_in_place();
-                _skull_mesh2->rotate(R, true);
-                _skull_mesh2->translate(vec3_f32(0.0f, 0.6f, 0.0f), true);
+                _skull_mesh2->rotate_in_parent(R);
+                _skull_mesh2->translate_in_parent(vec3_f32(0.0f, 0.6f, 0.0f));
                 scn->add_geometry(_skull_mesh2);
             }
         }
@@ -90,7 +90,7 @@ namespace scene
                 Eigen::AngleAxisf(rotSpeed * dT, Eigen::Vector3f::UnitZ());
 
             if (_skull_mesh) {
-                _skull_mesh->rotate(R);
+                _skull_mesh->set_rotation(R);
             }
         }
 

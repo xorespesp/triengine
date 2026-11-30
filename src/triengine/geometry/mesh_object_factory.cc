@@ -695,7 +695,7 @@ namespace triengine::geometry
             resolution, 
             cylinder_split
         );
-        mesh_frame->translate(vec3_f32(0.0f, 0.0f, cylinder_height * 0.5f));
+        mesh_frame->set_translation(vec3_f32(0.0f, 0.0f, cylinder_height * 0.5f));
         mesh_frame->apply_model_in_place();
 
         auto mesh_cone = create_cone(
@@ -704,7 +704,7 @@ namespace triengine::geometry
             resolution, 
             cone_split
         );
-        mesh_cone->translate(vec3_f32(0.0f, 0.0f, cylinder_height));
+        mesh_cone->set_translation(vec3_f32(0.0f, 0.0f, cylinder_height));
         *mesh_frame += *mesh_cone;
 
         return mesh_frame;
@@ -747,7 +747,7 @@ namespace triengine::geometry
             cylinder_height, cone_height, 
             kArrowResolution, kArrowCylinderSplit, kArrowConeSplit);
         mesh_arrow->paint_uniform_color(color3_f32(1.0f, 0.0f, 0.0f)); // R
-        mesh_arrow->rotate(math::mat3_rotation_y_LH(math::deg2rad(-90.0f))); // rotate along y-axis
+        mesh_arrow->set_rotation(math::mat3_rotation_y_LH(math::deg2rad(-90.0f))); // rotate along y-axis
         *mesh_frame += *mesh_arrow;
 
         // Y-Axis
@@ -756,7 +756,7 @@ namespace triengine::geometry
             cylinder_height, cone_height, 
             kArrowResolution, kArrowCylinderSplit, kArrowConeSplit);
         mesh_arrow->paint_uniform_color(color3_f32(0.0f, 1.0f, 0.0f)); // G
-        mesh_arrow->rotate(math::mat3_rotation_x_LH(math::deg2rad(90.0f))); // rotate along x-axis
+        mesh_arrow->set_rotation(math::mat3_rotation_x_LH(math::deg2rad(90.0f))); // rotate along x-axis
         *mesh_frame += *mesh_arrow;
 
         // Z-Axis
@@ -767,7 +767,7 @@ namespace triengine::geometry
         mesh_arrow->paint_uniform_color(color3_f32(0.0f, 0.0f, 1.0f)); // B
         *mesh_frame += *mesh_arrow;
 
-        mesh_frame->translate(origin_point);
+        mesh_frame->set_translation(origin_point);
         return mesh_frame;
     }
 

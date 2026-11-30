@@ -147,8 +147,8 @@ namespace demo
                 );
 
                 if (_state.offset_transform) {
-                    _bvh_skeleton->transform(_state.offset_transform.value(), true);
-                    _origin_axis->transform(_state.offset_transform.value(), false);
+                    _bvh_skeleton->transform_in_parent(_state.offset_transform.value());
+                    _origin_axis->set_model(_state.offset_transform.value());
                 }
 
                 this->get_scene()->add_geometry(_bvh_skeleton);

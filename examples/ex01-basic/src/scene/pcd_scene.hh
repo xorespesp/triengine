@@ -282,7 +282,7 @@ namespace demo::scene
                 rsrc_dir_path / "pointcloud/sample.ply",
                 *_pcd
             )) {
-                _pcd->transform(offset_Tr, true);
+                _pcd->transform_in_parent(offset_Tr);
                 scn->add_geometry(_pcd);
             }
 
@@ -292,7 +292,7 @@ namespace demo::scene
             _colorize.reference_point = _pcd->get_center();
 
             _pcd_axis_frame = geometry::mesh_object::create_coordinate_frame(0.5f);
-            _pcd_axis_frame->transform(offset_Tr, true);
+            _pcd_axis_frame->transform_in_parent(offset_Tr);
             scn->add_geometry(_pcd_axis_frame);
 
             pcd_noise_generator::generate_options_t gen_opts{};

@@ -41,7 +41,7 @@ namespace demo::scene
 
             auto mesh_axis_frame = geometry::mesh_object::create_coordinate_frame(0.5f);
             //mesh_axis_frame->paint_uniform_color(_get_next_color());
-            //mesh_axis_frame->translate(Eigen::Vector3f{ 1.8f, 0.0f, -1.5f });
+            //mesh_axis_frame->set_translation(Eigen::Vector3f{ 1.8f, 0.0f, -1.5f });
             scn->add_geometry(mesh_axis_frame);
 
             _skull_mesh = std::make_shared<geometry::mesh_object>();
@@ -61,10 +61,10 @@ namespace demo::scene
                 R = Eigen::AngleAxisf(math::deg2rad(0.0f), Eigen::Vector3f::UnitZ())
                     * Eigen::AngleAxisf(math::deg2rad(180.0f), Eigen::Vector3f::UnitY())
                     * Eigen::AngleAxisf(math::deg2rad(-90.0f), Eigen::Vector3f::UnitX());
-                _skull_mesh->rotate(R, true);
+                _skull_mesh->rotate_in_parent(R);
                 _skull_mesh->apply_model_in_place();
 
-                _skull_mesh->translate(vec3_f32(0.4f, 0.8f, 0.0f), true);
+                _skull_mesh->translate_in_parent(vec3_f32(0.4f, 0.8f, 0.0f));
 
                 scn->add_geometry(_skull_mesh);
             }
@@ -85,9 +85,9 @@ namespace demo::scene
                 R = Eigen::AngleAxisf(math::deg2rad(0.0f), Eigen::Vector3f::UnitZ())
                     * Eigen::AngleAxisf(math::deg2rad(180.0f), Eigen::Vector3f::UnitY())
                     * Eigen::AngleAxisf(math::deg2rad(-90.0f), Eigen::Vector3f::UnitX());
-                _skull_mesh2->rotate(R, true);
+                _skull_mesh2->rotate_in_parent(R);
                 _skull_mesh2->apply_model_in_place();
-                _skull_mesh2->translate(vec3_f32(0.0f, 0.8f, 0.0f), true);
+                _skull_mesh2->translate_in_parent(vec3_f32(0.0f, 0.8f, 0.0f));
                 _skull_mesh2->get_texture_shading_material()->alpha = 0.5f;
 
                 scn->add_geometry(_skull_mesh2);
@@ -103,8 +103,8 @@ namespace demo::scene
             R1 = Eigen::AngleAxisf(rotSpeed * dT, Eigen::Vector3f::UnitY());
             R2 = Eigen::AngleAxisf(rotSpeed * dT + math::deg2rad(90.0f), Eigen::Vector3f::UnitY());
 
-            if (_skull_mesh) { _skull_mesh->rotate(R1); }
-            if (_skull_mesh2) { _skull_mesh2->rotate(R2); }
+            if (_skull_mesh) { _skull_mesh->set_rotation(R1); }
+            if (_skull_mesh2) { _skull_mesh2->set_rotation(R2); }
         }
 
         void render_gui([[maybe_unused]] const gui::window_render_context& render_ctx) override

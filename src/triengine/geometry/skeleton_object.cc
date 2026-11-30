@@ -213,10 +213,8 @@ namespace triengine::geometry
         // matrix is derived from this bone's two joint positions in `_current_pose`:
         // it translates to their midpoint, rotates the unit mesh's Z axis onto the
         // bone axis, and scales Z by the current bone length.
-        // A pose update only rewrites the child meshes' model matrices; it never
-        // modifies their GPU vertex data. The renderer applies each model matrix as
-        // a per-draw shader uniform, so a new pose takes effect on the next frame
-        // with no GPU vertex buffer upload.
+        // A pose update only rewrites the child meshes' model matrices (read per draw),
+        // never their GPU vertex data.
         size_t bone_idx = 0;
         for (auto& bone : _bone_objects) {
             const bone_topology_t& topology = _bone_topologies[bone_idx++];

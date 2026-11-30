@@ -56,7 +56,7 @@ namespace demo::scene
                 );
 
                 _engine_mesh->apply_model_in_place();
-                _engine_mesh->translate(vec3_f32(0.0f, 0.5f, 0.0f), true);
+                _engine_mesh->translate_in_parent(vec3_f32(0.0f, 0.5f, 0.0f));
                 _engine_mesh->get_vertex_shading_material()->specular_intensity = 1.0f;
                 _engine_mesh->get_vertex_shading_material()->alpha = 0.4f;
                 scn->add_geometry(_engine_mesh);
@@ -77,7 +77,7 @@ namespace demo::scene
                 Eigen::AngleAxisf(rotSpeed * dT, Eigen::Vector3f::UnitZ());
 
             if (_engine_mesh) {
-                _engine_mesh->rotate(R);
+                _engine_mesh->set_rotation(R);
             }
         }
 
