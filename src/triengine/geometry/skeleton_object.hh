@@ -124,26 +124,6 @@ namespace triengine::geometry
             this->clone_impl(clone_dst);
         }
 
-        void translate(
-            const vec3_f32& t,
-            bool relative = false
-        ) override;
-
-        void rotate(
-            const mat3_f32& R,
-            bool relative = false
-        ) override;
-
-        void rotate(
-            const quat_f32& Q,
-            bool relative = false
-        ) override;
-
-        void transform(
-            const mat4_f32& T,
-            bool relative = false
-        ) override;
-
         void apply_model_in_place() override;
 
         vec3_f32 get_min_bound() const override;
@@ -151,6 +131,8 @@ namespace triengine::geometry
         vec3_f32 get_center() const override;
 
     private:
+        void _on_model_changed() override;
+
         // Recomputes every child mesh model matrix as
         // (skeleton's own model matrix) * (local transform from `_current_pose`).
         // The skeleton's own model matrix is only read as input here, never modified.

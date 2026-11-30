@@ -182,8 +182,7 @@ namespace triengine::geometry
         clone_to._current_pose = _current_pose;
 
         clone_to.set_visible(this->is_visible());
-        clone_to.set_model(this->get_model());
-        clone_to._update_child_models(); // re-derive child model matrices for the clone
+        clone_to.set_model(this->get_model()); // re-derives the child model matrices of the clone
         clone_to.mark_dirty();
     }
 
@@ -227,35 +226,8 @@ namespace triengine::geometry
         }
     }
 
-    void skeleton_object::translate(
-        const vec3_f32& t,
-        const bool relative)
+    void skeleton_object::_on_model_changed()
     {
-        geometry_object_base::translate(t, relative);
-        this->_update_child_models();
-    }
-
-    void skeleton_object::rotate(
-        const mat3_f32& R,
-        const bool relative)
-    {
-        geometry_object_base::rotate(R, relative);
-        this->_update_child_models();
-    }
-
-    void skeleton_object::rotate(
-        const quat_f32& Q,
-        const bool relative)
-    {
-        geometry_object_base::rotate(Q, relative);
-        this->_update_child_models();
-    }
-
-    void skeleton_object::transform(
-        const mat4_f32& T,
-        const bool relative)
-    {
-        geometry_object_base::transform(T, relative);
         this->_update_child_models();
     }
 
@@ -282,7 +254,6 @@ namespace triengine::geometry
             jp.rotation = r * jp.rotation;
         }
         this->set_model(math::mat4_identity<float>());
-        this->_update_child_models();
     }
 
     std::vector<vec3_f32> skeleton_object::_collect_skeleton_local_vertices() const

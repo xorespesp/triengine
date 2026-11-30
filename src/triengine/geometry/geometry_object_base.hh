@@ -83,6 +83,7 @@ namespace triengine::geometry
 
         void set_model(const mat4_f32& model) {
             _model = model;
+            this->_on_model_changed();
         }
 
         virtual void translate(
@@ -96,6 +97,7 @@ namespace triengine::geometry
             } else {
                 _model.block<3, 1>(0, 3) = t;
             }
+            this->_on_model_changed();
         }
 
         virtual void rotate(
@@ -109,6 +111,7 @@ namespace triengine::geometry
             } else {
                 _model.block<3, 3>(0, 0) = R;
             }
+            this->_on_model_changed();
         }
 
         virtual void rotate(
@@ -122,6 +125,7 @@ namespace triengine::geometry
             } else {
                 _model.block<3, 3>(0, 0) = Q.toRotationMatrix();
             }
+            this->_on_model_changed();
         }
 
         virtual void transform(
@@ -133,6 +137,7 @@ namespace triengine::geometry
             } else {
                 _model = T;
             }
+            this->_on_model_changed();
         }
 
         /// NOTE: Derived classes are responsible for implementing it.
@@ -173,6 +178,9 @@ namespace triengine::geometry
         /// Computer center of a list of points.
         vec3_f32 compute_center(
                 const std::vector<vec3_f32>& points) const;
+
+        /// Called after every change of the model matrix. Must not change it again.
+        virtual void _on_model_changed() {}
 
     protected:
         // NOTE: 
