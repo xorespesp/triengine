@@ -6,12 +6,19 @@
 #include <memory>
 #include <vector>
 
+namespace triengine { class scene; }
+namespace triengine::renderer { class skeleton_renderer; }
+
 namespace triengine::geometry
 {
     // A joint's id within a skeleton. Assigned 0, 1, 2, ... in joint-add order
     // and returned by `skeleton_object::builder::add_joint`. Bone endpoints and
     // `skeleton_pose_t` entries are addressed by this same id.
     using skeleton_joint_id_t = size_t/* index */;
+
+    // A bone's id within a skeleton: 0, 1, 2, ... in bone-add order, returned by 
+    // `skeleton_object::builder::add_bone`.
+    using skeleton_bone_id_t = size_t/* index */;
 
     // Immutable visual description of a single joint (a sphere). (fixed at creation)
     struct skeleton_joint_desc_t
@@ -85,9 +92,9 @@ namespace triengine::geometry
                 const skeleton_joint_pose_t& initial_pose
             );
 
-            // Connects two joints with a bone. Both ids must come from earlier
-            // `add_joint()` calls on this builder, and they must differ.
-            void add_bone(
+            // Connects two joints with a bone and returns its id. Both joint ids must come
+            // from earlier `add_joint()` calls on this builder, and they must differ.
+            skeleton_bone_id_t add_bone(
                 skeleton_joint_id_t parent_joint,
                 skeleton_joint_id_t child_joint,
                 const skeleton_bone_desc_t& bone_desc
@@ -107,11 +114,26 @@ namespace triengine::geometry
         void clone_impl(geometry_object_base& clone_dst) const override;
 
     public:
-        const auto& get_joint_objects() const noexcept { return _joint_objects; }
-        const auto& get_bone_objects() const noexcept { return _bone_objects; }
-
         size_t get_joints_count() const noexcept { return _joint_objects.size(); }
         size_t get_bones_count() const noexcept { return _bone_objects.size(); }
+
+        /// Sets the material of every joint and bone mesh.
+        /// \param material material
+        void set_material(const mesh_object::vertex_shading_material& material);
+
+        /// \param joint id from `builder::add_joint()`
+        /// \param material material
+        void set_joint_material(skeleton_joint_id_t joint, const mesh_object::vertex_shading_material& material);
+
+        /// \param bone id from `builder::add_bone()`
+        /// \param material material
+        void set_bone_material(skeleton_bone_id_t bone, const mesh_object::vertex_shading_material& material);
+
+        /// \param joint id from `builder::add_joint()`
+        const mesh_object::vertex_shading_material& get_joint_material(skeleton_joint_id_t joint) const;
+
+        /// \param bone id from `builder::add_bone()`
+        const mesh_object::vertex_shading_material& get_bone_material(skeleton_bone_id_t bone) const;
 
         // In-place pose update: recomputes child model matrices only, no GPU
         // re-upload. `joint_poses` is indexed by `skeleton_joint_id_t` and its
@@ -131,6 +153,12 @@ namespace triengine::geometry
         vec3_f32 get_center() const override;
 
     private:
+        friend class triengine::scene;
+        friend class triengine::renderer::skeleton_renderer;
+
+        const auto& get_joint_objects() const noexcept { return _joint_objects; }
+        const auto& get_bone_objects() const noexcept { return _bone_objects; }
+
         void _on_model_changed() override;
 
         // Recomputes every child mesh model matrix as

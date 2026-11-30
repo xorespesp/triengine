@@ -1,10 +1,23 @@
 #include "skeleton_object.hh"
 #include <triengine/utility/debug_utils.hh>
 
+#include <iterator>
+
 namespace triengine::geometry
 {
     namespace
     {
+        // The material of the part at `part_index` (a joint or bone id) of `part_objects`.
+        mesh_object::vertex_shading_material& _material_at(
+            const std::list<std::shared_ptr<mesh_object>>& part_objects,
+            const size_t part_index)
+        {
+            if (part_index >= part_objects.size()) {
+                TRIENGINE_PANIC("skeleton_object: the joint or bone id is out of range");
+            }
+            return *(*std::next(part_objects.begin(), static_cast<std::ptrdiff_t>(part_index)))->get_vertex_shading_material();
+        }
+
         // Computes the minimal rotation that maps the direction of `v0` onto the
         // direction of `v1` and writes it into `rotation` as a 4x4 matrix.
         // Returns identity when the two directions are nearly collinear.
@@ -90,7 +103,7 @@ namespace triengine::geometry
         return id;
     }
 
-    void skeleton_object::builder::add_bone(
+    skeleton_bone_id_t skeleton_object::builder::add_bone(
         const skeleton_joint_id_t parent_joint,
         const skeleton_joint_id_t child_joint,
         const skeleton_bone_desc_t& bone_desc)
@@ -108,7 +121,9 @@ namespace triengine::geometry
             TRIENGINE_PANIC("skeleton_object::builder::add_bone: parent_joint and child_joint must differ");
         }
 
+        const skeleton_bone_id_t id = _bone_entries.size();
         _bone_entries.push_back(bone_entry_t{ parent_joint, child_joint, bone_desc });
+        return id;
     }
 
     std::shared_ptr<skeleton_object> skeleton_object::builder::build() const
@@ -193,6 +208,35 @@ namespace triengine::geometry
         }
         _current_pose = joint_poses;
         this->_update_child_models();
+    }
+
+    void skeleton_object::set_material(const mesh_object::vertex_shading_material& material)
+    {
+        for (const auto* const part_objects : { &_joint_objects, &_bone_objects }) {
+            for (const auto& part : *part_objects) {
+                *part->get_vertex_shading_material() = material;
+            }
+        }
+    }
+
+    void skeleton_object::set_joint_material(const skeleton_joint_id_t joint, const mesh_object::vertex_shading_material& material)
+    {
+        _material_at(_joint_objects, joint) = material;
+    }
+
+    void skeleton_object::set_bone_material(const skeleton_bone_id_t bone, const mesh_object::vertex_shading_material& material)
+    {
+        _material_at(_bone_objects, bone) = material;
+    }
+
+    const mesh_object::vertex_shading_material& skeleton_object::get_joint_material(const skeleton_joint_id_t joint) const
+    {
+        return _material_at(_joint_objects, joint);
+    }
+
+    const mesh_object::vertex_shading_material& skeleton_object::get_bone_material(const skeleton_bone_id_t bone) const
+    {
+        return _material_at(_bone_objects, bone);
     }
 
     void skeleton_object::_update_child_models()
