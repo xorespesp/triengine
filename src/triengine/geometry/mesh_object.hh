@@ -290,6 +290,11 @@ namespace triengine::geometry
                 vn = (normal_mat * vn).normalized();
             }
 
+            // NOTE: A mirror flips the winding; keep CCW
+            if (model_mat.block<3, 3>(0, 0).determinant() < 0.0f) {
+                for (vec3_i32& t : triangle_indices) { std::swap(t.y(), t.z()); }
+            }
+
             this->set_model(math::mat4_identity<float>());
         }
 

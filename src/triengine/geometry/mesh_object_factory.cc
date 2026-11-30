@@ -76,14 +76,14 @@ namespace triengine::geometry
         vertex_positions.emplace_back(w, h, -d); vertex_normals.emplace_back(normals[5]);
         vertex_positions.emplace_back(-w, h, -d); vertex_normals.emplace_back(normals[5]);
 
-        // Create index array (6 planes, 2 triangles per plane)
+        // Create index array (6 planes, 2 triangles per plane, CCW from outside)
         triangle_indices = {
             vec3_i32{ 0,  1,  2 },  vec3_i32{ 0,  2,  3 },  // left-plane
-            vec3_i32{ 4,  5,  6 },  vec3_i32{ 4,  6,  7 },  // right-plane
+            vec3_i32{ 4,  6,  5 },  vec3_i32{ 4,  7,  6 },  // right-plane
             vec3_i32{ 8,  9,  10 }, vec3_i32{ 8,  10, 11 }, // top-plane
-            vec3_i32{ 12, 13, 14 }, vec3_i32{ 12, 14, 15 }, // bottom-plane
+            vec3_i32{ 12, 14, 13 }, vec3_i32{ 12, 15, 14 }, // bottom-plane
             vec3_i32{ 16, 17, 18 }, vec3_i32{ 16, 18, 19 }, // front-plane
-            vec3_i32{ 20, 21, 22 }, vec3_i32{ 20, 22, 23 }  // back-plane
+            vec3_i32{ 20, 22, 21 }, vec3_i32{ 20, 23, 22 }  // back-plane
         };
 
         return mesh;
@@ -217,20 +217,20 @@ namespace triengine::geometry
             }
         }
 
-        // Generate triangle indices for the sides of the cylinder
+        // Generate triangle indices for the sides of the cylinder (CCW from outside)
         for (int i = 0; i < split; ++i) {
-            //  k1--k1+1
-            //  |  / |
-            //  | /  |
-            //  k2--k2+1
+            //  k2--k2+1   (next level, up)
+            //  | \  |
+            //  |  \ |
+            //  k1--k1+1   (current level)
             uint32_t k1 = i * (sector_count + 1); // beginning of the current level
             uint32_t k2 = k1 + sector_count + 1;  // beginning of the next(up) level
             for (int j = 0; j < sector_count; ++j, ++k1, ++k2) {
-                // (k1)---(k2)---(k1+1)
-                triangle_indices.emplace_back(k1, k2, k1 + 1);
+                // (k1)---(k1+1)---(k2)
+                triangle_indices.emplace_back(k1, k1 + 1, k2);
 
-                // (k1+1)---(k2)---(k2+1)
-                triangle_indices.emplace_back(k1 + 1, k2, k2 + 1);
+                // (k1+1)---(k2+1)---(k2)
+                triangle_indices.emplace_back(k1 + 1, k2 + 1, k2);
             }
         }
 
@@ -246,7 +246,7 @@ namespace triengine::geometry
                     vertex_positions.emplace_back(radius * std::cos(sector_angle), radius * std::sin(sector_angle), end_z);
                     vertex_normals.push_back(normal);
                 }
-                // A fan, counter-clockwise seen from outside.
+                // A fan, CCW from outside
                 for (int j = 0; j < sector_count; ++j) {
                     const int32_t from = center + 1 + j;
                     const int32_t to = center + 1 + (j + 1) % sector_count;

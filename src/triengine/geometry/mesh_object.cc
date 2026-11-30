@@ -263,6 +263,7 @@ namespace triengine::geometry
 
         // Concat vertex indices
         {
+            const bool mirrored = rhs.get_model().block<3, 3>(0, 0).determinant() < 0.0f; // flips the winding; keep CCW
             const size_t new_indices_offset = triangle_indices.size();
             triangle_indices.reserve(triangle_indices.size() + rhs.triangle_indices.size());
             triangle_indices.insert(triangle_indices.end(), rhs.triangle_indices.begin(), rhs.triangle_indices.end());
@@ -271,6 +272,7 @@ namespace triengine::geometry
                 new_index.x() += static_cast<int>(new_positions_offset);
                 new_index.y() += static_cast<int>(new_positions_offset);
                 new_index.z() += static_cast<int>(new_positions_offset);
+                if (mirrored) { std::swap(new_index.y(), new_index.z()); }
             }
         }
 
