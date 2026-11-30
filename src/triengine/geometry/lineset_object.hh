@@ -7,6 +7,16 @@
 
 namespace triengine::geometry
 {
+    /// Part colors of `lineset_object::create_camera_frustum_gizmo()`.
+    struct camera_frustum_gizmo_colors
+    {
+        color3_f32 frustum{ 1.00f, 0.62f, 0.05f }; /// near/far rectangles and side edges
+        color3_f32 cone{ 1.00f, 0.16f, 0.12f };    /// camera center to near corners
+        color3_f32 up{ 1.00f, 0.62f, 0.05f };      /// up marker
+        color3_f32 target{ 0.62f, 0.62f, 0.64f };  /// optical axis
+        color3_f32 cross{ 0.40f, 0.40f, 0.42f };   /// crosses on the rectangles
+    };
+
     // Refs:
     // https://github.com/isl-org/Open3D/blob/main/cpp/open3d/geometry/LineSet.h
 
@@ -94,6 +104,37 @@ namespace triengine::geometry
         {
             auto new_object = std::make_shared<lineset_object>();
             create_cube(*new_object, cube_center, cube_size);
+            return new_object;
+        }
+
+        /// Factory function to create a camera frustum gizmo.
+        /// Frame: OpenCV camera (+X right, +Y down, +Z forward), camera center at the origin.
+        /// \param fov_x_deg horizontal field of view. Unit: [deg]
+        /// \param aspect_ratio image width / height.
+        /// \param near_distance near plane distance. Unit: [m]
+        /// \param far_distance far plane distance. Unit: [m]
+        /// \param target_distance optical axis length; at least `far_distance`. Unit: [m]
+        /// \param colors part colors.
+        static void create_camera_frustum_gizmo(
+            lineset_object& object/* out */,
+            const float fov_x_deg,
+            const float aspect_ratio,
+            const float near_distance,
+            const float far_distance,
+            const float target_distance = 0.0f,
+            const camera_frustum_gizmo_colors& colors = {}
+        );
+
+        static std::shared_ptr<lineset_object> create_camera_frustum_gizmo(
+            const float fov_x_deg,
+            const float aspect_ratio,
+            const float near_distance,
+            const float far_distance,
+            const float target_distance = 0.0f,
+            const camera_frustum_gizmo_colors& colors = {})
+        {
+            auto new_object = std::make_shared<lineset_object>();
+            create_camera_frustum_gizmo(*new_object, fov_x_deg, aspect_ratio, near_distance, far_distance, target_distance, colors);
             return new_object;
         }
 

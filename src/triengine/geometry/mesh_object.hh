@@ -11,6 +11,16 @@
 
 namespace triengine::geometry
 {
+    /// Part colors of `mesh_object::create_camera_gizmo()`.
+    struct camera_gizmo_colors
+    {
+        color3_f32 body{ 0.22f, 0.23f, 0.26f };
+        color3_f32 reels{ 0.44f, 0.46f, 0.52f };
+        color3_f32 lens{ 0.57f, 0.59f, 0.66f };   /// lens and reel hubs
+        color3_f32 accent{ 2.09f, 0.31f, 0.22f }; /// lens ring; above 1 so it glows
+        color3_f32 edge{ 0.50f, 0.51f, 0.54f };   /// face borders (outline)
+    };
+
     // Ref: https://github.com/isl-org/Open3D/blob/db00e339c1645440dea6951c2971ffa759934112/cpp/open3d/geometry/TriangleMesh.h
 
     class mesh_object
@@ -487,6 +497,15 @@ namespace triengine::geometry
         static std::shared_ptr<mesh_object> create_coordinate_frame(
             float size = 1.0f,
             vec3_f32 origin_point = math::vec3_all(0.0f)
+        );
+
+        /// Factory function to create a camera gizmo mesh.
+        /// Frame: same as `lineset_object::create_camera_frustum_gizmo()`, lens opening at the origin.
+        /// \param size body length. Unit: [m]
+        /// \param colors part colors.
+        static std::shared_ptr<mesh_object> create_camera_gizmo(
+            float size = 0.2f,
+            const camera_gizmo_colors& colors = {}
         );
 
     }; // class

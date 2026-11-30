@@ -2,6 +2,13 @@
 #include <triengine/math/constants.hh>
 #include <triengine/utility/debug_utils.hh>
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
 namespace triengine::geometry
 {
     /**
@@ -727,6 +734,272 @@ namespace triengine::geometry
 
         mesh_frame->translate(origin_point);
         return mesh_frame;
+    }
+
+    namespace
+    {
+        // Unit-size camera gizmo, built once: `mesh_object::create_camera_gizmo()` only scales and colors it.
+        struct camera_gizmo_shape
+        {
+            enum part_type : uint8_t { body, reels, lens, accent, edge, num_parts };
+
+            std::vector<vec3_f32> positions;
+            std::vector<vec3_f32> normals; // if `compute_normals`
+            std::vector<uint8_t> parts;    // `part_type` per vertex
+            std::vector<float> shades;     // baked shade per vertex, if not `compute_normals`
+            std::vector<vec3_i32> triangles;
+        };
+
+        camera_gizmo_shape build_camera_gizmo_shape(const bool compute_normals)
+        {
+            static constexpr float kBorder = 0.02f; // face border width, in body lengths
+            constexpr size_t kNumVertices = 936, kNumTriangles = 876; // of the finished shape
+
+            camera_gizmo_shape shape;
+            shape.positions.reserve(kNumVertices);
+            shape.parts.reserve(kNumVertices);
+            if (compute_normals) { shape.normals.reserve(kNumVertices); }
+            else { shape.shades.reserve(kNumVertices); }
+            shape.triangles.reserve(kNumTriangles);
+
+            uint8_t face_part = camera_gizmo_shape::body; // part that what is added next belongs to
+
+            // Baked shade: a fixed light above the camera (up is -Y). Borders are not shaded.
+            const vec3_f32 light = vec3_f32{ 0.30f, -0.85f, 0.42f }.normalized();
+            const auto add_vertex = [&](const vec3_f32& position, const vec3_f32& normal, const bool on_border) {
+                shape.positions.push_back(position);
+                shape.parts.push_back(on_border ? camera_gizmo_shape::edge : face_part);
+                if (compute_normals) { shape.normals.push_back(normal); }
+                else { shape.shades.push_back(on_border ? 1.0f : std::clamp(0.68f + 0.32f * normal.dot(light), 0.40f, 1.0f)); }
+                return static_cast<int>(shape.positions.size()) - 1;
+            };
+
+            const auto add_triangle = [&](const int a, const int b, const int c, const bool flip) {
+                if (flip) { shape.triangles.emplace_back(a, c, b); }
+                else { shape.triangles.emplace_back(a, b, c); }
+            };
+
+            // Flat face facing away from `inside`: an inset face plus a border
+            const auto add_quad = [&](const std::array<vec3_f32, 4>& corners, const vec3_f32& inside) {
+                const vec3_f32 middle = 0.25f * (corners[0] + corners[1] + corners[2] + corners[3]);
+                vec3_f32 normal = (corners[1] - corners[0]).cross(corners[3] - corners[0]).normalized();
+                const bool flip = normal.dot(middle - inside) < 0.0f; // corners wind the other way
+                if (flip) { normal = -normal; }
+
+                std::array<int, 4> face, outer, rim;
+                for (size_t i = 0; i < 4; ++i) {
+                    // Inset both edges meeting at this corner
+                    const vec3_f32& v = corners[i];
+                    vec3_f32 in1 = normal.cross((v - corners[(i + 3) % 4]).normalized());
+                    vec3_f32 in2 = normal.cross((corners[(i + 1) % 4] - v).normalized());
+                    if (in1.dot(middle - v) < 0.0f) { in1 = -in1; }
+                    if (in2.dot(middle - v) < 0.0f) { in2 = -in2; }
+                    const vec3_f32 inner = v + (in1 + in2) * (kBorder / (1.0f + in1.dot(in2)));
+
+                    face[i] = add_vertex(inner, normal, false);
+                    outer[i] = add_vertex(v, normal, true);
+                    rim[i] = add_vertex(inner, normal, true);
+                }
+
+                add_triangle(face[0], face[1], face[2], flip);
+                add_triangle(face[0], face[2], face[3], flip);
+                for (size_t i = 0; i < 4; ++i) {
+                    const size_t j = (i + 1) % 4;
+                    add_triangle(outer[i], outer[j], rim[j], flip);
+                    add_triangle(outer[i], rim[j], rim[i], flip);
+                }
+            };
+
+            // Surface of revolution of a profile of (radius, position along the axis) points.
+            // `place` maps a profile point at an angle into the camera frame, as a point or a direction.
+            // Winding assumes `place` is right-handed in (radius, angle, along).
+            enum segment_type : uint8_t
+            {
+                plain,        // one strip in the face color
+                border_start, // plus a border at its first point
+                border_end,   // plus a border at its last point
+                all_border,   // one strip in the edge color
+                hidden        // not drawn: inside another part
+            };
+            struct profile_point_t
+            {
+                float radius, along;
+                segment_type segment; // from this point to the next
+            };
+            const auto add_turned = [&](const int resolution, const std::vector<profile_point_t>& profile, const auto& place) {
+                float twice_area = 0.0f; // sign: winding of the profile
+                for (size_t i = 0; i < profile.size(); ++i) {
+                    const profile_point_t& p = profile[i];
+                    const profile_point_t& q = profile[(i + 1) % profile.size()];
+                    twice_area += p.radius * q.along - q.radius * p.along;
+                }
+                const bool flip = twice_area < 0.0f;
+
+                const auto add_strip = [&](
+                    const float r0, const float along0, const float r1, const float along1,
+                    const float normal_radius, const float normal_along, const bool on_border)
+                {
+                    const int base = static_cast<int>(shape.positions.size());
+                    for (int j = 0; j < resolution; ++j) {
+                        const float angle = 2.0f * math::pi<float>() * static_cast<float>(j) / static_cast<float>(resolution);
+                        const vec3_f32 normal = place(normal_radius, normal_along, angle, false);
+                        add_vertex(place(r0, along0, angle, true), normal, on_border);
+                        add_vertex(place(r1, along1, angle, true), normal, on_border);
+                    }
+                    for (int j = 0; j < resolution; ++j) {
+                        const int from = base + j * 2, to = from + 1;
+                        const int next_from = base + ((j + 1) % resolution) * 2, next_to = next_from + 1;
+                        if (r1 > 0.0f) { add_triangle(from, next_to, to, flip); }
+                        if (r0 > 0.0f) { add_triangle(from, next_from, next_to, flip); }
+                    }
+                };
+
+                for (size_t i = 0; i < profile.size(); ++i) {
+                    const profile_point_t& p = profile[i];
+                    const profile_point_t& q = profile[(i + 1) % profile.size()];
+                    if (p.segment == hidden) { continue; }
+
+                    // Outward normal of this segment
+                    float normal_radius = q.along - p.along, normal_along = p.radius - q.radius;
+                    if (flip) {
+                        normal_radius = -normal_radius;
+                        normal_along = -normal_along;
+                    }
+                    const float length = std::hypot(normal_radius, normal_along);
+                    normal_radius /= length;
+                    normal_along /= length;
+
+                    // Where the border, if any, meets the face
+                    const float cut = (p.segment == border_start) ? kBorder / length : (p.segment == border_end) ? 1.0f - kBorder / length : 0.0f;
+                    const float cut_radius = p.radius + (q.radius - p.radius) * cut, cut_along = p.along + (q.along - p.along) * cut;
+                    switch (p.segment) {
+                    case border_start:
+                        add_strip(p.radius, p.along, cut_radius, cut_along, normal_radius, normal_along, true);
+                        add_strip(cut_radius, cut_along, q.radius, q.along, normal_radius, normal_along, false);
+                        break;
+                    case border_end:
+                        add_strip(p.radius, p.along, cut_radius, cut_along, normal_radius, normal_along, false);
+                        add_strip(cut_radius, cut_along, q.radius, q.along, normal_radius, normal_along, true);
+                        break;
+                    default:
+                        add_strip(p.radius, p.along, q.radius, q.along, normal_radius, normal_along, p.segment == all_border);
+                        break;
+                    }
+                }
+            };
+
+            const auto around_z = [](const float radius, const float along, const float angle, const bool /*is_point*/) {
+                return vec3_f32{ radius * std::cos(angle), radius * std::sin(angle), along };
+            };
+
+            // Reel around an axis across the camera through (`y`, `z`)
+            const auto add_reel = [&](const float y, const float z, const float radius, const float half_width) {
+                const auto around_x = [y, z](const float r, const float along, const float angle, const bool is_point) {
+                    const vec3_f32 turned{ along, r * std::cos(angle), r * std::sin(angle) };
+                    return is_point ? vec3_f32{ turned + vec3_f32{ 0.0f, y, z } } : turned;
+                };
+                constexpr float kFlange = 0.025f, kHubOut = 0.03f;
+                const float core = radius * 0.72f, hub = radius * 0.26f;
+
+                face_part = camera_gizmo_shape::reels;
+                add_turned(16, {
+                    { hub, -half_width, border_end },             // flange, outer face
+                    { radius, -half_width, all_border },          // rim
+                    { radius, -half_width + kFlange, plain },     // inner face
+                    { core, -half_width + kFlange, plain },       // core
+                    { core, half_width - kFlange, plain },        // other flange, inner face
+                    { radius, half_width - kFlange, all_border }, // rim
+                    { radius, half_width, border_start },         // outer face
+                    { hub, half_width, hidden },                  // under the hub
+                }, around_x);
+
+                face_part = camera_gizmo_shape::lens;
+                add_turned(8, {
+                    { 0.0f, -half_width - kHubOut, plain },
+                    { hub, -half_width - kHubOut, plain },
+                    { hub, half_width + kHubOut, plain },
+                    { 0.0f, half_width + kHubOut, hidden },
+                }, around_x);
+            };
+
+            // Up is -Y.
+            constexpr float
+                kLensLength = 0.42f,
+                kBodyHalfWidth = 0.26f,
+                kBodyHalfHeight = 0.30f,
+                kOpenRadius = 0.25f, // lens opening
+                kRingLength = 0.08f, // depth of the ring around the opening
+                kRing = 0.06f;       // its thickness
+
+            {
+                const float z0 = -kLensLength - 1.0f, z1 = -kLensLength;
+                const std::array<vec3_f32, 4>
+                    back{ { { -kBodyHalfWidth, -kBodyHalfHeight, z0 }, { kBodyHalfWidth, -kBodyHalfHeight, z0 },
+                            { kBodyHalfWidth, kBodyHalfHeight, z0 }, { -kBodyHalfWidth, kBodyHalfHeight, z0 } } },
+                    front{ { { -kBodyHalfWidth, -kBodyHalfHeight, z1 }, { kBodyHalfWidth, -kBodyHalfHeight, z1 },
+                             { kBodyHalfWidth, kBodyHalfHeight, z1 }, { -kBodyHalfWidth, kBodyHalfHeight, z1 } } };
+                const vec3_f32 inside{ 0.0f, 0.0f, 0.5f * (z0 + z1) };
+                face_part = camera_gizmo_shape::body;
+                add_quad(back, inside);
+                add_quad(front, inside);
+                for (size_t i = 0; i < 4; ++i) {
+                    add_quad({ back[i], back[(i + 1) % 4], front[(i + 1) % 4], front[i] }, inside);
+                }
+            }
+
+            // Lens: its front is recessed inside the ring, so no two faces are coplanar
+            face_part = camera_gizmo_shape::lens;
+            add_turned(16, {
+                { 0.11f, -kLensLength, plain },                       // cone
+                { kOpenRadius - 0.01f, -kRingLength * 0.5f, plain },  // front
+                { 0.0f, -kRingLength * 0.5f, hidden },
+                { 0.0f, -kLensLength, hidden },                       // against the body
+            }, around_z);
+
+            face_part = camera_gizmo_shape::accent;
+            add_turned(16, {
+                { kOpenRadius, -kRingLength, plain },
+                { kOpenRadius + kRing, -kRingLength, plain },
+                { kOpenRadius + kRing, 0.0f, plain },
+                { kOpenRadius, 0.0f, plain },
+            }, around_z);
+
+            add_reel(-kBodyHalfHeight - 0.23f, -kLensLength - 0.34f, 0.27f, 0.10f);
+            add_reel(-kBodyHalfHeight - 0.15f, -kLensLength - 0.79f, 0.18f, 0.10f);
+
+            TRIENGINE_ASSERT(shape.positions.size() == kNumVertices && shape.triangles.size() == kNumTriangles);
+            return shape;
+        }
+
+    } // namespace
+
+    std::shared_ptr<mesh_object> mesh_object::create_camera_gizmo(
+        const float size,
+        const camera_gizmo_colors& colors)
+    {
+        TRIENGINE_ASSERT(size > 0);
+
+        constexpr lighting_mode kLighting = lighting_mode::unlit;
+
+        static const camera_gizmo_shape shape = build_camera_gizmo_shape(kLighting == lighting_mode::lit);
+        const std::array<color3_f32, camera_gizmo_shape::num_parts> palette{
+            colors.body, colors.reels, colors.lens, colors.accent, colors.edge
+        };
+
+        auto mesh = std::make_shared<mesh_object>();
+        const size_t num_vertices = shape.positions.size();
+        mesh->vertex_positions.resize(num_vertices);
+        mesh->vertex_colors.resize(num_vertices);
+        mesh->vertex_normals = shape.normals;
+        mesh->triangle_indices = shape.triangles;
+        for (size_t i = 0; i < num_vertices; ++i) {
+            const color3_f32& color = palette[shape.parts[i]];
+            const float shade = (kLighting == lighting_mode::lit) ? 1.0f : shape.shades[i];
+            mesh->vertex_positions[i] = shape.positions[i] * size;
+            mesh->vertex_colors[i] = color3_f32{ color.r() * shade, color.g() * shade, color.b() * shade };
+        }
+        mesh->set_lighting_mode(kLighting);
+        return mesh;
     }
 
 } // namespace
