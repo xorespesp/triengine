@@ -12,9 +12,9 @@ namespace triengine::renderer
 {
     enum class render_pass_type
     {
-        deferred_opaque_pass = 0, // deferred rendering(geometry + lighting) pass (WBOIT opaque rendering pass)
+        deferred_opaque_pass = 0, // deferred rendering(geometry + lighting) pass (MBOIT opaque rendering pass)
         forward_opaque_pass, // forward opaque rendering pass (this is also used in final overlay rendering pass)
-        forward_transparent_pass, // forward transparent rendering pass (WBOIT transparent rendering pass)
+        forward_transparent_pass, // forward transparent rendering pass (MBOIT transparent rendering pass)
     };
 
     struct render_context

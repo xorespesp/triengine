@@ -16,11 +16,11 @@ namespace triengine::renderer
         enum class render_mode_type
         {
             // Render lit (shaded) object surfaces (default visualization)
-            // NOTE: Rendering must be performed in the following passes: deferred_opaque_pass, forward_transparent_pass(WBOIT)
+            // NOTE: Rendering must be performed in the following passes: deferred_opaque_pass, forward_transparent_pass(MBOIT)
             lit_shaded_surfaces,
 
             // Render unlit (no lighting) object surfaces
-            // NOTE: Rendering must be performed in the following passes: forward_opaque_pass, forward_transparent_pass(WBOIT)
+            // NOTE: Rendering must be performed in the following passes: forward_opaque_pass, forward_transparent_pass(MBOIT)
             unlit_shaded_surfaces,
 
             // Render object's vertex normals (debug visualization)

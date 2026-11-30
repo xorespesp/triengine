@@ -1,6 +1,7 @@
 #include "pcd_renderer.hh"
 #include <triengine/renderer/camera_block.hh>
 #include <triengine/renderer/lighting_block.hh>
+#include <triengine/renderer/mboit_block.hh>
 #include <triengine/renderer/phong_shaded_object_block.hh>
 
 #include <triengine/utility/debug_utils.hh>
@@ -47,6 +48,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_forward_trans_pass_shader);
         verify_lighting_block(_forward_trans_pass_shader);
+        verify_mboit_block(_forward_trans_pass_shader);
         verify_phong_shaded_object_block(_forward_trans_pass_shader);
         _forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
     }

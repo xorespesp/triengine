@@ -1,6 +1,7 @@
 #include "mesh_renderer.hh"
 #include <triengine/renderer/camera_block.hh>
 #include <triengine/renderer/lighting_block.hh>
+#include <triengine/renderer/mboit_block.hh>
 
 #include <triengine/utility/debug_utils.hh>
 
@@ -44,6 +45,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_lit_vtxshaded_forward_trans_pass_shader);
         verify_lighting_block(_lit_vtxshaded_forward_trans_pass_shader);
+        verify_mboit_block(_lit_vtxshaded_forward_trans_pass_shader);
         verify_phong_shaded_object_block(_lit_vtxshaded_forward_trans_pass_shader);
         _lit_vtxshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
@@ -79,6 +81,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_lit_texshaded_forward_trans_pass_shader);
         verify_lighting_block(_lit_texshaded_forward_trans_pass_shader);
+        verify_mboit_block(_lit_texshaded_forward_trans_pass_shader);
         verify_phong_shaded_object_block(_lit_texshaded_forward_trans_pass_shader);
         _lit_texshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
@@ -95,6 +98,7 @@ namespace triengine::renderer
             .attach_fragment_shader({ shader_ldr->load("unlit_vtxshaded_mesh_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_vtxshaded_forward_trans_pass_shader);
+        verify_mboit_block(_unlit_vtxshaded_forward_trans_pass_shader);
         verify_phong_shaded_object_block(_unlit_vtxshaded_forward_trans_pass_shader);
         _unlit_vtxshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
@@ -111,6 +115,7 @@ namespace triengine::renderer
             .attach_fragment_shader({ shader_ldr->load("unlit_texshaded_mesh_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_texshaded_forward_trans_pass_shader);
+        verify_mboit_block(_unlit_texshaded_forward_trans_pass_shader);
         verify_phong_shaded_object_block(_unlit_texshaded_forward_trans_pass_shader);
         _unlit_texshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
@@ -744,7 +749,7 @@ namespace triengine::renderer
         void* const predicate_userdata)
     {
         // Vertex-colored unlit objects bypass the deferred pipeline entirely; they are drawn
-        // in the forward passes (opaque -> forward_opaque_pass, transparent -> WBOIT) and the
+        // in the forward passes (opaque -> forward_opaque_pass, transparent -> MBOIT) and the
         // interpolated vertex color is output as-is without any lighting.
         core::shader_program* draw_shader = nullptr;
         phong_shaded_object_storage_vector* object_records = nullptr;
@@ -851,7 +856,7 @@ namespace triengine::renderer
         void* const predicate_userdata)
     {
         // Texture-shaded unlit objects bypass the deferred pipeline entirely; they are drawn
-        // in the forward passes (opaque -> forward_opaque_pass, transparent -> WBOIT) and the
+        // in the forward passes (opaque -> forward_opaque_pass, transparent -> MBOIT) and the
         // diffuse map color is output as-is without any lighting. (specular map is unused)
         core::shader_program* draw_shader = nullptr;
         phong_shaded_object_storage_vector* object_records = nullptr;

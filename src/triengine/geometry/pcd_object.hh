@@ -51,7 +51,7 @@ namespace triengine::geometry
             float diffuse_intensity{ 1.0f }; /// diffuse intensity; must be `>= 0`
             float specular_intensity{ 0.25f }; /// specular intensity; must be `>= 0`
             uint16_t shininess{ 128 }; /// object surface shininess scalar (must be `> 0`)
-            float alpha{ 1.0f }; /// object transparency (WBOIT); must be `[0.0...1.0]`
+            float alpha{ 1.0f }; /// object transparency; must be `[0.0...1.0]`
 
             material_t() = default;
 

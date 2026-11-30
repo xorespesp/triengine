@@ -1,4 +1,4 @@
-// WBOIT Composite Pass Vertex Shader
+// MBOIT Composite Pass Vertex Shader
 
 ////////////////////////////////////////////
 // shader inputs

@@ -1,13 +1,13 @@
 // Texture-Shaded Unlit Mesh Object Fragment Shader (forward transparent pass)
 
-#include "includes/WBOIT.glsl"
+#include "includes/MBOIT.glsl"
 
 ////////////////////////////////////////////
 // shader inputs
 ////////////////////////////////////////////
 in VS_OUT
 {
-    vec3 fragPosInView; // view-space fragment position (for WBOIT weight)
+    vec3 fragPosInView; // view-space fragment position (for MBOIT weight)
     vec2 texCoords; // texture uv coordinate
     flat uint objectIndex; // index of the object's record in `u_phongShadedObjects`
 } fsi;
@@ -15,8 +15,7 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout(location = 0) out vec4 fso_accum;
-layout(location = 1) out float fso_reveal;
+// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -28,21 +27,20 @@ void main()
 {
     float alpha = u_phongShadedObjects.elements[fsi.objectIndex].alpha;
 
+    // MBOIT moment pass: no shading needed.
+    if (isMboitMomentPass()) {
+        writeMboitMomentPass(alpha, -fsi.fragPosInView.z);
+        return;
+    }
+
     // Unlit: use the base color directly (no lighting applied).
     const vec3 baseColor = texture(u_diffuseMap, fsi.texCoords).rgb;
 
     ////////////////////////////////////////////////////////////////////
-    // WBOIT pass
+    // MBOIT color pass
     ////////////////////////////////////////////////////////////////////
 
     const vec4 blendColor = vec4(baseColor, alpha);
 
-    // calculate weight
-    const float weight = computeWBOITWeight(blendColor, -fsi.fragPosInView.z);
-
-    // store pixel color accumulation
-    fso_accum = vec4(blendColor.rgb * blendColor.a, blendColor.a) * weight;
-
-    // store pixel revealage threshold
-    fso_reveal = blendColor.a;
+    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
 }

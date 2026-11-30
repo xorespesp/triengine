@@ -9,7 +9,7 @@ struct PhongShadedObjectRecord
     mat4 model; // model matrix
     mat3 normalMatrixInWorld; // transpose(inverse(mat3(model))); `mat3(u_view) * normalMatrixInWorld` is the view-space one
     PhongShadedObjectMaterial material;
-    float alpha; // object transparency (WBOIT)
+    float alpha; // object transparency (MBOIT)
 };
 
 DECL_STORAGE_VECTOR(

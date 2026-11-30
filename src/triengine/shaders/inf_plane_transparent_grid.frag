@@ -1,7 +1,7 @@
 // Infinite Transparent Grid Fragment Shader
 
-#define WBOIT_ENABLED 1
-#include "includes/WBOIT.glsl"
+#define MBOIT_ENABLED 1
+#include "includes/MBOIT.glsl"
 #include "includes/simple_fog.glsl"
 
 ////////////////////////////////////////////
@@ -17,12 +17,11 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-#if WBOIT_ENABLED
-layout (location = 0) out vec4 fso_accum;
-layout (location = 1) out float fso_reveal;
-#else  // ^^^ WBOIT_ENABLED ^^^ / VVV !WBOIT_ENABLED VVV
+#if MBOIT_ENABLED
+// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
+#else  // ^^^ MBOIT_ENABLED ^^^ / VVV !MBOIT_ENABLED VVV
 out vec4 fso_fragColor;
-#endif // ^^^ !WBOIT_ENABLED ^^^
+#endif // ^^^ !MBOIT_ENABLED ^^^
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -137,6 +136,14 @@ void main()
     const float distanceToCamera = length(fsi.vertPosInWorld.xz - u_eyePosInWorld.xz);
     const float falloffOpacity = smoothstep(1.0, 0.0, sat_f32(distanceToCamera / u_planeHalfSize));
     resultColor.a *= falloffOpacity;
+
+#if MBOIT_ENABLED
+    // MBOIT moment pass: 여기서 확정된 알파 값만 기록하고 종료 (이후의 안개는 색상만 변경)
+    if (isMboitMomentPass()) {
+        writeMboitMomentPass(resultColor.a, -fsi.fragPosInView.z);
+        return;
+    }
+#endif
     
     // --- simple fog ---
     if (u_simpleFog.enabled)
@@ -159,24 +166,17 @@ void main()
         ////////////////////////////////////////////////////////////////////
     }
 
-#if WBOIT_ENABLED
+#if MBOIT_ENABLED
 
     ////////////////////////////////////////////////////////////////////
-    // WBOIT pass
+    // MBOIT color pass
     ////////////////////////////////////////////////////////////////////
 
 	const vec4 blendColor = resultColor;
 
-	// calculate weight
-    const float weight = computeWBOITWeight(blendColor, -fsi.fragPosInView.z);
-                
-	// store pixel color accumulation
-	fso_accum = vec4(blendColor.rgb * blendColor.a, blendColor.a) * weight;
-	            
-	// store pixel revealage threshold
-	fso_reveal = blendColor.a;
+    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
 
-#else  // ^^^ WBOIT_ENABLED ^^^ / VVV !WBOIT_ENABLED VVV
+#else  // ^^^ MBOIT_ENABLED ^^^ / VVV !MBOIT_ENABLED VVV
 
     ////////////////////////////////////////////////////////////////////
     // Output
@@ -184,6 +184,6 @@ void main()
 
     fso_fragColor = resultColor;
 
-#endif // ^^^ !WBOIT_ENABLED ^^^
+#endif // ^^^ !MBOIT_ENABLED ^^^
 
 }

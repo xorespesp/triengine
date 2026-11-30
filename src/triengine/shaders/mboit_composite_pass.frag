@@ -1,4 +1,4 @@
-// WBOIT Composite Pass Fragment Shader
+// MBOIT Composite Pass Fragment Shader
 
 ////////////////////////////////////////////
 // shader outputs
@@ -18,11 +18,6 @@ bool cmp_f32(float a, float b) {
 	return abs(a - b) <= (abs(a) < abs(b) ? abs(b) : abs(a)) * EPSILON;
 }
 
-// get the max value between three values
-float max3(vec3 v) {
-	return max(max(v.x, v.y), v.z);
-}
-
 void main()
 {
 	// fragment coordination
@@ -37,14 +32,10 @@ void main()
 	}
  
 	// fragment color
-	vec4 accumulation = texelFetch(u_accum, fragCoords, 0);
-	if (isinf(max3(abs(accumulation.rgb)))) {
-		// suppress overflow
-		accumulation.rgb = vec3(accumulation.a);
-	}
+	const vec4 accumulation = texelFetch(u_accum, fragCoords, 0);
 
-	// prevent floating point precision bug
-	const vec3 average_color = accumulation.rgb / max(accumulation.a, EPSILON);
+	// The weights are transmittances and may all be tiny: only their ratio counts.
+	const vec3 average_color = accumulation.rgb / max(accumulation.a, 1e-30);
 
 	// blend pixels
 	fso_fragColor = vec4(average_color, 1.0f - revealage);

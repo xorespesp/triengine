@@ -3,7 +3,6 @@
 #define USE_BLINN_PHONG_SHADING 1
 //#define DISABLE_TWO_SIDED_LIGHTING 1
 #include "includes/phong_lighting.glsl"
-#include "includes/WBOIT.glsl"
 #include "includes/simple_fog.glsl"
 
 ////////////////////////////////////////////

@@ -1,6 +1,7 @@
 #include "infinite_plane_renderer.hh"
 #include <triengine/renderer/camera_block.hh>
 #include <triengine/renderer/lighting_block.hh>
+#include <triengine/renderer/mboit_block.hh>
 
 #include <triengine/utility/debug_utils.hh>
 
@@ -33,6 +34,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_transparent_grid_shader);
         verify_lighting_block(_transparent_grid_shader);
+        verify_mboit_block(_transparent_grid_shader);
 
         _box_filtered_grid_shader
             .attach_vertex_shader({ shader_ldr->load("inf_plane.vert")->c_str() })
@@ -40,6 +42,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_box_filtered_grid_shader);
         verify_lighting_block(_box_filtered_grid_shader);
+        verify_mboit_block(_box_filtered_grid_shader);
 
         _box_filtered_chess_shader
             .attach_vertex_shader({ shader_ldr->load("inf_plane.vert")->c_str() })
@@ -47,6 +50,7 @@ namespace triengine::renderer
             .link();
         verify_camera_block(_box_filtered_chess_shader);
         verify_lighting_block(_box_filtered_chess_shader);
+        verify_mboit_block(_box_filtered_chess_shader);
 
         // Create empty VAO (for avoid INVALID_OPERATION draw-call error)
         GLCall(::glCreateVertexArrays(1, &_vao));

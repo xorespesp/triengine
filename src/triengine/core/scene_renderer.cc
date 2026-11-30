@@ -121,6 +121,7 @@ namespace triengine::core
 
         _camera_ubo.emplace(renderer::kCameraBlockBindingPointIndex);
         _lighting_ubo.emplace(renderer::kLightingBlockBindingPointIndex);
+        _mboit_ubo.emplace(renderer::kMboitBlockBindingPointIndex);
 
         auto shader_ldr = glctx->get_shader_loader();
 
@@ -144,9 +145,9 @@ namespace triengine::core
             .link();
         renderer::verify_lighting_block(_deferred_lighting_shader);
 
-        _wboit_composite_shader
-            .attach_vertex_shader({ shader_ldr->load("wboit_composite_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("wboit_composite_pass.frag")->c_str() })
+        _mboit_composite_shader
+            .attach_vertex_shader({ shader_ldr->load("mboit_composite_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("mboit_composite_pass.frag")->c_str() })
             .link();
 
         _screen_quad_shader
@@ -269,14 +270,15 @@ namespace triengine::core
 
         _camera_ubo.reset();
         _lighting_ubo.reset();
+        _mboit_ubo.reset();
 
-        _wboit_fb.destroy();
+        _mboit_fb.destroy();
         _gbuffer_fb.destroy();
         _overlay_fb.destroy();
         _smaa_fb.destroy();
 
         _deferred_lighting_shader.destroy();
-        _wboit_composite_shader.destroy();
+        _mboit_composite_shader.destroy();
         _overlay_composite_shader.destroy();
         _screen_quad_shader.destroy();
         _screen_quad_bg_img_shader.destroy();
@@ -333,6 +335,7 @@ namespace triengine::core
             _camera_ubo->bind();
             _lighting_ubo->update(renderer::make_lighting_block(render_ctx));
             _lighting_ubo->bind();
+            _mboit_ubo->bind(); // filled in at the transparent pass
         }
 
         // set viewport (global state)
@@ -352,14 +355,16 @@ namespace triengine::core
             (scn_render_config.skeleton_mode == skeleton_render_mode::skeleton_overlay ||
              scn_render_config.skeleton_mode == skeleton_render_mode::overlay_with_joint_axis);
 
-        // resize WBOIT framebuffer
-        if (!_wboit_fb.is_valid())
+        // resize MBOIT framebuffer
+        if (!_mboit_fb.is_valid())
         {
-            _wboit_fb = frame_buffer::create_color_depth_stencil_buffer(
+            _mboit_fb = frame_buffer::create_color_depth_stencil_buffer(
                 {
-                    GL_RGBA16F/* GL_COLOR_ATTACHMENT0: WBOIT opaque color buffer, used in WBOIT opaque pass */,
-                    GL_RGBA32F/* GL_COLOR_ATTACHMENT1: WBOIT accum color buffer, used in WBOIT transparent pass */,
-                    GL_R8     /* GL_COLOR_ATTACHMENT2: WBOIT reveal color buffer, used in WBOIT transparent pass */
+                    GL_RGBA16F/* GL_COLOR_ATTACHMENT0: MBOIT opaque color buffer, used in MBOIT opaque pass */,
+                    GL_RGBA32F/* GL_COLOR_ATTACHMENT1: MBOIT accum color buffer, used in MBOIT transparent pass */,
+                    GL_R8     /* GL_COLOR_ATTACHMENT2: MBOIT reveal color buffer, used in MBOIT transparent pass */,
+                    GL_R32F   /* GL_COLOR_ATTACHMENT3: MBOIT total absorbance, used in MBOIT transparent pass */,
+                    GL_RGBA32F/* GL_COLOR_ATTACHMENT4: MBOIT absorbance moments, used in MBOIT transparent pass */
                 },
                 GL_DEPTH24_STENCIL8,
                 frame_width_pixels,
@@ -374,7 +379,7 @@ namespace triengine::core
         {
             // It is okay to call reallocate every frame, 
             // as there is an internal reallocation-skip optimization implemented.
-            _wboit_fb.reallocate(
+            _mboit_fb.reallocate(
                 frame_width_pixels,
                 frame_height_pixels
             );
@@ -410,7 +415,7 @@ namespace triengine::core
         }
 
         // ---------------------------------------------------------------------------------
-        // 1) Deferred geometry pass (WBOIT opaque pass)
+        // 1) Deferred geometry pass (MBOIT opaque pass)
         // render scene's geometry to G-Buffer
         // ---------------------------------------------------------------------------------
         {
@@ -477,7 +482,7 @@ namespace triengine::core
         }
 
         // To provide the subsequent forward passes with the correct depth & stencil information from the geometry pass, 
-        // transfer the depth & stencil attachment from the G-Buffer FBO to the main(WBOIT) FBO.
+        // transfer the depth & stencil attachment from the G-Buffer FBO to the main(MBOIT) FBO.
         //
         // Optimization:
         //   Instead of performing a costly blit with `glBlitFramebuffer()`, 
@@ -491,7 +496,7 @@ namespace triengine::core
         //
         // This creates a "ping-pong" buffering pattern, where the two framebuffers exchange
         // their depth & stencil attachments every frame, avoiding redundant GPU memory operations.
-        _gbuffer_fb.swap_depth_stencil_attachment(_wboit_fb);
+        _gbuffer_fb.swap_depth_stencil_attachment(_mboit_fb);
 
         // ---------------------------------------------------------------------------------
         // 2) Deferred lighting pass
@@ -502,7 +507,7 @@ namespace triengine::core
             const pass_scope scope{ _pass_cpu_profiler, _pass_gpu_profiler, _deferred_lighting_stage };
 
             // bind main framebuffer
-            GLCall(::glBindFramebuffer(GL_FRAMEBUFFER, _wboit_fb.fbo_id()));
+            GLCall(::glBindFramebuffer(GL_FRAMEBUFFER, _mboit_fb.fbo_id()));
 
             // Explicitly specifies that which color attachments we'll use (of this framebuffer) for rendering 
             GLCall(::glDrawBuffer(GL_COLOR_ATTACHMENT0));
@@ -541,9 +546,11 @@ namespace triengine::core
         }
 
         const auto
-            * wboit_opaque_color_attach = _wboit_fb.color_attachment(0),
-            * wboit_accum_color_attach = _wboit_fb.color_attachment(1),
-            * wboit_reveal_color_attach = _wboit_fb.color_attachment(2);
+            * mboit_opaque_color_attach = _mboit_fb.color_attachment(0),
+            * mboit_accum_color_attach = _mboit_fb.color_attachment(1),
+            * mboit_reveal_color_attach = _mboit_fb.color_attachment(2),
+            * mboit_moment0_color_attach = _mboit_fb.color_attachment(3),
+            * mboit_moments_color_attach = _mboit_fb.color_attachment(4);
 
         // ---------------------------------------------------------------------------------
         // 3) Forward pass
@@ -642,56 +649,100 @@ namespace triengine::core
             }
 
             //
-            // WBOIT transparent pass start
+            // MBOIT transparent pass start
             //
 
             render_ctx.curr_render_pass = renderer::render_pass_type::forward_transparent_pass;
 
-            // Explicitly specifies that the drawing buffer of the 
-            // currently bound framebuffer is an accum & reveal color buffer.
-            constexpr std::array<GLenum, 2> curr_draw_buffers = {
-                GL_COLOR_ATTACHMENT1/* [0]: accum color buffer */,
-                GL_COLOR_ATTACHMENT2/* [1]: reveal color buffer */
+            // The transparent objects are drawn twice (see MBOIT.glsl):
+            // the moment pass sums how much is absorbed at which depth, and the color pass
+            // blends the colors, each fragment weighted by what those sums say is in front of it.
+            const auto draw_transparent_objects = [this, &render_ctx, &scn, &scn_render_config] {
+                _pcd_renderer.render(render_ctx, scn.get_pcd_geometries());
+
+                _mesh_renderer.render(render_ctx,
+                    renderer::mesh_renderer::render_mode_type::lit_shaded_surfaces,
+                    scn.get_mesh_geometries()
+                );
+
+                // Unlit transparent meshes (MBOIT, no lighting)
+                _mesh_renderer.render(render_ctx,
+                    renderer::mesh_renderer::render_mode_type::unlit_shaded_surfaces,
+                    scn.get_mesh_geometries()
+                );
+
+                if (scn_render_config.show_origin_xz_grid) {
+                    // NOTE: The infinite plane renderer must be rendered last to allow for alpha-blending.
+                    //       (except the skeleton renderer, which sometimes causes the depth buffer to be reset).
+                    _inf_plane_renderer.render(render_ctx);
+                }
             };
-            GLCall(::glDrawBuffers(static_cast<GLsizei>(curr_draw_buffers.size()), curr_draw_buffers.data()));
 
             static const vec4_f32
-                accum_fill_vec(0.0f, 0.0f, 0.0f, 0.0f),
+                zero_fill_vec(0.0f, 0.0f, 0.0f, 0.0f),
                 reveal_fill_vec(1.0f, 1.0f, 1.0f, 1.0f);
 
             // configure render states (global state)
             GLCall(::glDepthMask(GL_FALSE)); // disable depth buffer writes
             GLCall(::glEnable(GL_BLEND));
-            GLCall(::glBlendFunci(0/* index of the draw buffer; [0]: accum color buffer */, GL_ONE, GL_ONE));
-            GLCall(::glBlendFunci(1/* index of the draw buffer; [1]: reveal color buffer */, GL_ZERO, GL_ONE_MINUS_SRC_COLOR));
             GLCall(::glBlendEquation(GL_FUNC_ADD));
 
-            // clear accum & reveal color buffers
-            GLCall(::glClearBufferfv(GL_COLOR, 0/* index of the draw buffer; [0]: accum color buffer */, accum_fill_vec.data()));
-            GLCall(::glClearBufferfv(GL_COLOR, 1/* index of the draw buffer; [1]: reveal color buffer */, reveal_fill_vec.data()));
+            //
+            // MBOIT moment pass
+            //
+            {
+                // The draw buffer indices are the output locations of MBOIT.glsl.
+                constexpr std::array<GLenum, 4> curr_draw_buffers = {
+                    GL_NONE,
+                    GL_NONE,
+                    GL_COLOR_ATTACHMENT3/* [2]: total absorbance buffer */,
+                    GL_COLOR_ATTACHMENT4/* [3]: absorbance moments buffer */
+                };
+                GLCall(::glDrawBuffers(static_cast<GLsizei>(curr_draw_buffers.size()), curr_draw_buffers.data()));
 
-            // render transparent objects
-            _pcd_renderer.render(render_ctx, scn.get_pcd_geometries());
+                GLCall(::glBlendFunci(2, GL_ONE, GL_ONE));
+                GLCall(::glBlendFunci(3, GL_ONE, GL_ONE));
+                GLCall(::glClearBufferfv(GL_COLOR, 2, zero_fill_vec.data()));
+                GLCall(::glClearBufferfv(GL_COLOR, 3, zero_fill_vec.data()));
 
-            _mesh_renderer.render(render_ctx,
-                renderer::mesh_renderer::render_mode_type::lit_shaded_surfaces,
-                scn.get_mesh_geometries()
-            );
+                // The two buffers are written here and must not be bound for reading meanwhile.
+                GLCall(::glBindTextureUnit(renderer::kMboitMoment0TextureUnit, 0));
+                GLCall(::glBindTextureUnit(renderer::kMboitMomentsTextureUnit, 0));
 
-            // Unlit transparent meshes (WBOIT, no lighting)
-            _mesh_renderer.render(render_ctx,
-                renderer::mesh_renderer::render_mode_type::unlit_shaded_surfaces,
-                scn.get_mesh_geometries()
-            );
+                _mboit_ubo->update(renderer::make_mboit_block(render_ctx, renderer::mboit_pass::moment));
+                draw_transparent_objects();
+            }
 
-            if (scn_render_config.show_origin_xz_grid) {
-                // NOTE: The infinite plane renderer must be rendered last to allow for alpha-blending.
-                //       (except the skeleton renderer, which sometimes causes the depth buffer to be reset).
-                _inf_plane_renderer.render(render_ctx);
+            //
+            // MBOIT color pass
+            //
+            {
+                // Explicitly specifies that the drawing buffer of the
+                // currently bound framebuffer is an accum & reveal color buffer.
+                constexpr std::array<GLenum, 2> curr_draw_buffers = {
+                    GL_COLOR_ATTACHMENT1/* [0]: accum color buffer */,
+                    GL_COLOR_ATTACHMENT2/* [1]: reveal color buffer */
+                };
+                GLCall(::glDrawBuffers(static_cast<GLsizei>(curr_draw_buffers.size()), curr_draw_buffers.data()));
+
+                GLCall(::glBlendFunci(0/* index of the draw buffer; [0]: accum color buffer */, GL_ONE, GL_ONE));
+                GLCall(::glBlendFunci(1/* index of the draw buffer; [1]: reveal color buffer */, GL_ZERO, GL_ONE_MINUS_SRC_COLOR));
+
+                // clear accum & reveal color buffers
+                GLCall(::glClearBufferfv(GL_COLOR, 0/* index of the draw buffer; [0]: accum color buffer */, zero_fill_vec.data()));
+                GLCall(::glClearBufferfv(GL_COLOR, 1/* index of the draw buffer; [1]: reveal color buffer */, reveal_fill_vec.data()));
+
+                // IMPORTANT: 방금 쓴 moment 버퍼를 프레임버퍼에 붙어 있는 채로 읽으므로, 읽기 전에 쓰기 완료를 보장해야함!
+                GLCall(::glTextureBarrier());
+                GLCall(::glBindTextureUnit(renderer::kMboitMoment0TextureUnit, mboit_moment0_color_attach->buffer_id)); // u_mboitMoment0
+                GLCall(::glBindTextureUnit(renderer::kMboitMomentsTextureUnit, mboit_moments_color_attach->buffer_id)); // u_mboitMoments
+
+                _mboit_ubo->update(renderer::make_mboit_block(render_ctx, renderer::mboit_pass::color));
+                draw_transparent_objects();
             }
 
             // 
-            // WBOIT composite pass (render composite image)
+            // MBOIT composite pass (render composite image)
             // 
 
             // Explicitly specifies that the drawing buffer of the 
@@ -704,10 +755,10 @@ namespace triengine::core
             GLCall(::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
 
             // use composite shader
-            _wboit_composite_shader.use();
+            _mboit_composite_shader.use();
 
-            GLCall(::glBindTextureUnit(0, wboit_accum_color_attach->buffer_id)); // u_accum
-            GLCall(::glBindTextureUnit(1, wboit_reveal_color_attach->buffer_id)); // u_reveal
+            GLCall(::glBindTextureUnit(0, mboit_accum_color_attach->buffer_id)); // u_accum
+            GLCall(::glBindTextureUnit(1, mboit_reveal_color_attach->buffer_id)); // u_reveal
 
             // draw screen quad to opaque color buffer
             GLCall(::glBindVertexArray(_vao_screen_quad));
@@ -759,8 +810,8 @@ namespace triengine::core
             // render skeletons to overlay color buffer
             _skeleton_renderer.render(render_ctx, scn.get_skeleton_geometries());
 
-            // bind WBOIT framebuffer back
-            GLCall(::glBindFramebuffer(GL_FRAMEBUFFER, _wboit_fb.fbo_id()));
+            // bind MBOIT framebuffer back
+            GLCall(::glBindFramebuffer(GL_FRAMEBUFFER, _mboit_fb.fbo_id()));
 
             _overlay_composite_shader.use();
 
@@ -778,11 +829,11 @@ namespace triengine::core
         {
             const pass_scope scope{ _pass_cpu_profiler, _pass_gpu_profiler, _bloom_stage };
 
-            // NOTE: At this point, the target scene texture’s FBO(`_wboit_fb`) 
+            // NOTE: At this point, the target scene texture’s FBO(`_mboit_fb`) 
             //       MUST be bound before applying the bloom effect.
             _bloom_effect.resize({ frame_width_pixels, frame_height_pixels });
             _bloom_effect.apply(
-                wboit_opaque_color_attach->buffer_id, // main scene texture
+                mboit_opaque_color_attach->buffer_id, // main scene texture
                 scn_render_config.light_opts.bloom
             ); 
         }
@@ -863,7 +914,7 @@ namespace triengine::core
                 draw_shader.use();
                 draw_shader.set_uniform_vec4("u_smaaRTMetrics", smaa_rt_metrics);
 
-                GLCall(::glBindTextureUnit(0, wboit_opaque_color_attach->buffer_id)); // main color buffer (u_colorTex)
+                GLCall(::glBindTextureUnit(0, mboit_opaque_color_attach->buffer_id)); // main color buffer (u_colorTex)
 
                 // draw screen quad
                 GLCall(::glBindVertexArray(_vao_screen_quad));
@@ -919,7 +970,7 @@ namespace triengine::core
                 draw_shader.use();
                 draw_shader.set_uniform_vec4("u_smaaRTMetrics", smaa_rt_metrics);
 
-                GLCall(::glBindTextureUnit(0, wboit_opaque_color_attach->buffer_id)); // u_colorTex (main color buffer)
+                GLCall(::glBindTextureUnit(0, mboit_opaque_color_attach->buffer_id)); // u_colorTex (main color buffer)
                 GLCall(::glBindTextureUnit(1, smaa_blend_color_attach->buffer_id)); // u_blendTex
 
                 // draw screen quad
@@ -935,7 +986,7 @@ namespace triengine::core
         {
             const pass_scope scope{ _pass_cpu_profiler, _pass_gpu_profiler, _text_stage };
 
-            const auto depth_stencil_attachment = _wboit_fb.depth_stencil_attachment();
+            const auto depth_stencil_attachment = _mboit_fb.depth_stencil_attachment();
             TRIENGINE_ASSERT(depth_stencil_attachment != nullptr);
             _text_renderer.render(
                 render_ctx,
@@ -987,7 +1038,7 @@ namespace triengine::core
             GLCall(::glBindTextureUnit(0,
                 (scn_render_config.enable_anti_aliasing)
                 ? smaa_neighbor_color_attach->buffer_id
-                : wboit_opaque_color_attach->buffer_id
+                : mboit_opaque_color_attach->buffer_id
             ));
 
             // draw screen quad

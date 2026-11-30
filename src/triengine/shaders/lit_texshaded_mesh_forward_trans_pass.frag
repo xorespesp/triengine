@@ -3,7 +3,7 @@
 #define USE_BLINN_PHONG_SHADING 1
 //#define DISABLE_TWO_SIDED_LIGHTING 1
 #include "includes/phong_lighting.glsl"
-#include "includes/WBOIT.glsl"
+#include "includes/MBOIT.glsl"
 #include "includes/simple_fog.glsl"
 
 ////////////////////////////////////////////
@@ -20,8 +20,7 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout (location = 0) out vec4 fso_accum;
-layout (location = 1) out float fso_reveal;
+// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -41,6 +40,12 @@ void main()
 {
     PhongShadedObjectMaterial material = u_phongShadedObjects.elements[fsi.objectIndex].material;
     float alpha = u_phongShadedObjects.elements[fsi.objectIndex].alpha;
+
+    // MBOIT moment pass: no shading needed.
+    if (isMboitMomentPass()) {
+        writeMboitMomentPass(alpha, -fsi.fragPosInView.z);
+        return;
+    }
 
     ////////////////////////////////////////////////////////////////////
     // Forward Lighting pass
@@ -113,17 +118,10 @@ void main()
     }
 
     ////////////////////////////////////////////////////////////////////
-    // WBOIT pass
+    // MBOIT color pass
     ////////////////////////////////////////////////////////////////////
 
 	const vec4 blendColor = vec4(resultColor, alpha);
     
-	// calculate weight
-    const float weight = computeWBOITWeight(blendColor, -fsi.fragPosInView.z);
-    
-	// store pixel color accumulation
-	fso_accum = vec4(blendColor.rgb * blendColor.a, blendColor.a) * weight;
-	
-	// store pixel revealage threshold
-	fso_reveal = blendColor.a;
+    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
 }

@@ -38,7 +38,7 @@ namespace triengine::geometry
             float diffuse_intensity{ 1.0f }; /// diffuse intensity; must be `>= 0`
             float specular_intensity{ 0.25f }; /// specular intensity; must be `>= 0`
             uint16_t shininess{ 128 }; /// object surface shininess scalar (must be `> 0`)
-            float alpha{ 1.0f }; /// object transparency (WBOIT); must be `[0.0...1.0]`
+            float alpha{ 1.0f }; /// object transparency; must be `[0.0...1.0]`
 
             vertex_shading_material() = default;
             vertex_shading_material(
@@ -73,7 +73,7 @@ namespace triengine::geometry
             float diffuse_intensity{ 1.0f }; /// diffuse intensity; must be `>= 0`
             float specular_intensity{ 1.0f }; /// specular intensity; must be `>= 0`
             uint16_t shininess{ 128 }; /// object surface shininess scalar (must be `> 0`)
-            float alpha{ 1.0f }; /// object transparency (WBOIT); must be `[0.0...1.0]`
+            float alpha{ 1.0f }; /// object transparency; must be `[0.0...1.0]`
 
             texture_shading_material() = default;
             texture_shading_material(
@@ -296,13 +296,7 @@ namespace triengine::geometry
         }
 
         bool is_opaque() const noexcept {
-            const float alpha{ [this]() {
-                switch (_shading_mode) {
-                case shading_mode::vertex: return this->get_vertex_shading_material()->alpha;
-                case shading_mode::texture: return this->get_texture_shading_material()->alpha;
-                default: return 1.0f;
-                }
-            }() };
+            const float alpha = std::visit([](const auto& material) { return material.alpha; }, _material);
             return std::fabs(1.0f - std::clamp(alpha, 0.0f, 1.0f)) < std::numeric_limits<float>::epsilon();
         }
 

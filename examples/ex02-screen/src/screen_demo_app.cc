@@ -457,7 +457,7 @@ namespace demo
                     }
                 }
 
-                // Alpha < 1.0 routes the quad through the WBOIT transparent pass.
+                // Alpha < 1.0 routes the quad through the MBOIT transparent pass.
                 ImGui::SliderFloat("Alpha", &mat->alpha, 0.0f, 1.0f, "%.2f");
             } else if (_curr_screen_mode == screen_mode::screen_2d) {
                 // 2D mode: a fixed flat, unlit, fullscreen screen has no material options.

@@ -113,7 +113,7 @@ namespace demo::scene
                 }
             }
 
-            // Alpha: valid in both lit and unlit; < 1.0 routes the mesh through the WBOIT transparent pass
+            // Alpha: valid in both lit and unlit; < 1.0 routes the mesh through the MBOIT transparent pass
             ImGui::DragFloat("alpha", &mat->alpha, 0.01f, 0.0f, 1.0f);
         }
 

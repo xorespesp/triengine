@@ -19,6 +19,7 @@
 #include <triengine/renderer/text_renderer.hh>
 #include <triengine/renderer/camera_block.hh>
 #include <triengine/renderer/lighting_block.hh>
+#include <triengine/renderer/mboit_block.hh>
 
 #include <triengine/utility/cpu_frame_profiler.hh>
 #include <triengine/utility/gl_utils.hh>
@@ -43,7 +44,7 @@ namespace triengine::core
             static constexpr descriptor kDeferredLighting{ "Deferred Lighting",
                 "Lighting from the G-buffer." };
             static constexpr descriptor kForward{ "Forward",
-                "Background, unlit and transparent geometry, and the WBOIT composite." };
+                "Background, unlit and transparent geometry, and the MBOIT composite." };
             static constexpr descriptor kOverlay{ "Overlay",
                 "Skeleton overlay, when enabled." };
             static constexpr descriptor kBloom{ "Bloom",
@@ -118,17 +119,18 @@ namespace triengine::core
 
         phys_bloom_effect _bloom_effect;
 
-        // Camera and lighting of the frame, read by every program that declares their blocks
+        // Camera, lighting and transparent pass of the frame, read by every program that declares their blocks
         std::optional<renderer::camera_uniform_buffer> _camera_ubo;
         std::optional<renderer::lighting_uniform_buffer> _lighting_ubo;
+        std::optional<renderer::mboit_uniform_buffer> _mboit_ubo;
 
-        frame_buffer _wboit_fb;
+        frame_buffer _mboit_fb;
         frame_buffer _gbuffer_fb;
         frame_buffer _overlay_fb;
         frame_buffer _smaa_fb;
 
         shader_program _deferred_lighting_shader;
-        shader_program _wboit_composite_shader;
+        shader_program _mboit_composite_shader;
         shader_program _overlay_composite_shader;
         shader_program _screen_quad_shader;
         shader_program _hdr_screen_quad_shader;
