@@ -245,7 +245,7 @@ namespace triengine::io
             else
             {
                 TRIENGINE_DEBUG("Computing normals..");
-                mesh.compute_vertex_normals(true);
+                mesh.compute_vertex_normals();
             }
 
             // if not all triangles have corresponding uvs, then remove uvs

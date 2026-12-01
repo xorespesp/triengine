@@ -260,7 +260,7 @@ namespace triengine::geometry
         //    return !materials_.empty();
         //}
 
-        /// Merges vertices at the same position. The first one's normal, color and UV are kept.
+        /// Merges vertices equal in every attribute (position, normal, color, UV). The mesh draws the same.
         mesh_object& remove_duplicated_vertices();
 
         /// Removes vertices from the triangle mesh that are 
@@ -271,7 +271,8 @@ namespace triengine::geometry
         mesh_object& normalize_vertex_normals();
 
         /// compute vertex normals. (usually called before rendering)
-        mesh_object& compute_vertex_normals(bool smooth_shading = false);
+        /// Shared vertices give smooth edges, split vertices hard ones.
+        mesh_object& compute_vertex_normals();
 
         void paint_uniform_color(const color3_f32& color) {
             vertex_colors.clear();

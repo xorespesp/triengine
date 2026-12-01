@@ -12,24 +12,42 @@ namespace triengine::geometry
         const bool has_vertex_colors = this->has_vertex_colors();
         const bool has_vertex_uvs = this->has_vertex_uvs();
 
+        // All attributes form the key, compared by value (-0 matches +0, NaN matches nothing).
+        static constexpr int kPositionSize = decltype(vertex_positions)::value_type::SizeAtCompileTime;
+        static constexpr int kNormalSize = decltype(vertex_normals)::value_type::SizeAtCompileTime;
+        static constexpr int kColorSize = static_cast<int>(decltype(vertex_colors)::value_type::SizeAtCompileTime);
+        static constexpr int kUvSize = decltype(vertex_uvs)::value_type::SizeAtCompileTime;
+        using vertex_key_t = Eigen::Matrix<float, kPositionSize + kNormalSize + kColorSize + kUvSize, 1>;
+        const auto key_of = [&](const size_t i) {
+            vertex_key_t key = vertex_key_t::Zero();
+            key.segment<kPositionSize>(0) = vertex_positions[i];
+            if (has_vertex_normals) { key.segment<kNormalSize>(kPositionSize) = vertex_normals[i]; }
+            if (has_vertex_colors) { key.segment<kColorSize>(kPositionSize + kNormalSize) = vertex_colors[i].to_eigen(); }
+            if (has_vertex_uvs) { key.segment<kUvSize>(kPositionSize + kNormalSize + kColorSize) = vertex_uvs[i]; }
+            return key;
+        };
+
         const size_t old_vertices_size = vertex_positions.size();
 
         std::unordered_map<
-            Eigen::Vector3f/*point*/,
+            vertex_key_t,
             size_t/*old index*/,
-            utility::hash_eigen<Eigen::Vector3f>
-        > point_2_old_idx_map;
+            utility::hash_eigen<vertex_key_t>
+        > key_2_old_idx_map;
 
         std::vector<size_t> old_idx_2_new_idx_map; // index: old index, value: new index
-        old_idx_2_new_idx_map.resize(old_vertices_size, std::numeric_limits<size_t>::max()); 
+        old_idx_2_new_idx_map.resize(old_vertices_size, std::numeric_limits<size_t>::max());
 
         size_t new_idx = 0;
         for (size_t old_idx = 0; old_idx < old_vertices_size; ++old_idx)
         {
+            const vertex_key_t key = key_of(old_idx);
             const auto [
-                it, 
+                it,
                 inserted
-            ] = point_2_old_idx_map.insert({ vertex_positions[old_idx], old_idx });
+            ] = key.hasNaN() // NaN is not equal even to itself, so a key holding one stays out of the map
+                ? std::make_pair(key_2_old_idx_map.end(), true)
+                : key_2_old_idx_map.insert({ key, old_idx });
 
             if (inserted)
             {
@@ -143,7 +161,7 @@ namespace triengine::geometry
         return *this;
     }
 
-    mesh_object& mesh_object::compute_vertex_normals(const bool smooth_shading)
+    mesh_object& mesh_object::compute_vertex_normals()
     {
         /// TODO: improve this
 
@@ -152,50 +170,27 @@ namespace triengine::geometry
         // https://github.com/isl-org/Open3D/blob/db00e339c1645440dea6951c2971ffa759934112/cpp/open3d/geometry/TriangleMesh.cpp#L116
         // https://github.com/isl-org/Open3D/blob/db00e339c1645440dea6951c2971ffa759934112/cpp/open3d/geometry/TriangleMesh.cpp#L131
 
-        if (!smooth_shading)
+        vertex_normals.assign(vertex_positions.size(), math::vec3_all(0.0f));
+
+        for (const auto& triangle : triangle_indices)
         {
-            /// for flat shading
-            vertex_normals.resize(vertex_positions.size());
-            for (const auto& triangle_indice : triangle_indices)
-            {
-                const vec3_f32
-                    & p0 = vertex_positions[triangle_indice(0)],
-                    & p1 = vertex_positions[triangle_indice(1)],
-                    & p2 = vertex_positions[triangle_indice(2)];
+            const vec3_f32
+                & p0 = vertex_positions[triangle(0)],
+                & p1 = vertex_positions[triangle(1)],
+                & p2 = vertex_positions[triangle(2)];
 
-                const vec3_f32
-                    normal = /*vec1*/(p1 - p0).cross(/*vec2*/p2 - p0).normalized();
+            // 각 삼각형에 대해 face normal 계산
+            const vec3_f32
+                face_normal = (p1 - p0).cross(p2 - p0);
 
-                vertex_normals[triangle_indice(0)] = normal;
-                vertex_normals[triangle_indice(1)] = normal;
-                vertex_normals[triangle_indice(2)] = normal;
-            }
+            // 계산된 face normal을 해당 face가 포함하고 있는 3개의 vertex normal에 누적한다.
+            vertex_normals[triangle(0)] += face_normal;
+            vertex_normals[triangle(1)] += face_normal;
+            vertex_normals[triangle(2)] += face_normal;
         }
-        else
-        {
-            /// for smooth shading
-            vertex_normals.assign(vertex_positions.size(), math::vec3_all(0.0f));
 
-            for (const auto& triangle : triangle_indices)
-            {
-                const vec3_f32
-                    & p0 = vertex_positions[triangle(0)],
-                    & p1 = vertex_positions[triangle(1)],
-                    & p2 = vertex_positions[triangle(2)];
-
-                // 각 삼각형에 대해 face normal 계산
-                const vec3_f32
-                    face_normal = (p1 - p0).cross(p2 - p0);
-
-                // 계산된 face normal을 해당 face가 포함하고 있는 3개의 vertex normal에 누적한다.
-                vertex_normals[triangle(0)] += face_normal;
-                vertex_normals[triangle(1)] += face_normal;
-                vertex_normals[triangle(2)] += face_normal;
-            }
-
-            // vertex normal 정규화
-            this->normalize_vertex_normals();
-        }
+        // vertex normal 정규화
+        this->normalize_vertex_normals();
 
         this->mark_dirty();
         return *this;
