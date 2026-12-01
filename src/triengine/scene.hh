@@ -148,7 +148,7 @@ namespace triengine
             bool make_visible = true
         );
         void remove_label_3d(text_object_id_type label_id);
-        void clear_label_3d();
+        void clear_labels_3d();
 
         std::shared_ptr<text_2d_object> add_label_2d(
             std::string_view text,
@@ -159,7 +159,7 @@ namespace triengine
             bool make_visible = true
         );
         void remove_label_2d(text_object_id_type label_id);
-        void clear_label_2d();
+        void clear_labels_2d();
 
         // Create texture from image
         texture_handle_t create_texture_2d(

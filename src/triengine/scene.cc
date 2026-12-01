@@ -179,7 +179,7 @@ namespace triengine
         _text_3d_objects_id_map.erase(map_it);
     }
 
-    void scene::clear_label_3d()
+    void scene::clear_labels_3d()
     {
         _text_3d_objects_id_map.clear();
         _text_3d_objects.clear();
@@ -217,7 +217,7 @@ namespace triengine
         _text_2d_objects_id_map.erase(map_it);
     }
 
-    void scene::clear_label_2d()
+    void scene::clear_labels_2d()
     {
         _text_2d_objects_id_map.clear();
         _text_2d_objects.clear();
