@@ -81,6 +81,15 @@ namespace triengine::core
          * glNamedBufferStorage -> Cannot be resized. Calling it again with the same ID but a different size will result in an error.
          * glNamedBufferData    -> Can be resized. Calling it again with the same ID but a different size will result in a reallocation.
          */
+
+        // Nothing to draw, so free the old buffers instead of uploading.
+        if (mesh_object->triangle_indices.empty()) {
+            GLCall(::glNamedBufferData(vbo, 0, nullptr, GL_DYNAMIC_DRAW));
+            GLCall(::glNamedBufferData(ibo, 0, nullptr, GL_DYNAMIC_DRAW));
+            num_indices = 0;
+            return;
+        }
+
         switch (mesh_object->get_shading_mode()) {
         case geometry::mesh_object::shading_mode::vertex:
         {
@@ -95,7 +104,6 @@ namespace triengine::core
             using triangle_index_value_type = std::decay_t<decltype(triangle_indices)>::value_type;
 
             TRIENGINE_ASSERT(!positions.empty());
-            TRIENGINE_ASSERT(!triangle_indices.empty());
             TRIENGINE_ASSERT(colors.size() == positions.size());
             TRIENGINE_ASSERT(normals.size() == positions.size() || normals.empty());
 
@@ -125,6 +133,7 @@ namespace triengine::core
 
             // Upload indices to IBO
             GLCall(::glNamedBufferData(ibo, total_indices_size_bytes, triangle_indices.data()/* initial data */, GL_DYNAMIC_DRAW)); // allocate & copy data
+            num_indices = static_cast<GLsizei>(triangle_indices.size() * triangle_index_value_type::SizeAtCompileTime);
 
             //
             // ---------- Setup memory layout (SOA) ----------
@@ -155,7 +164,6 @@ namespace triengine::core
             using triangle_index_value_type = std::decay_t<decltype(triangle_indices)>::value_type;
 
             TRIENGINE_ASSERT(!positions.empty());
-            TRIENGINE_ASSERT(!triangle_indices.empty());
             TRIENGINE_ASSERT(texcoords.size() == positions.size());
             TRIENGINE_ASSERT(normals.size() == positions.size() || normals.empty());
 
@@ -185,6 +193,7 @@ namespace triengine::core
 
             // Upload indices to IBO
             GLCall(::glNamedBufferData(ibo, total_indices_size_bytes, triangle_indices.data()/* initial data */, GL_DYNAMIC_DRAW)); // allocate & copy data
+            num_indices = static_cast<GLsizei>(triangle_indices.size() * triangle_index_value_type::SizeAtCompileTime);
 
             //
             // ---------- Setup memory layout (SOA) ----------
@@ -265,7 +274,13 @@ namespace triengine::core
         using normal_value_type = std::decay_t<decltype(normals)>::value_type;
         using color_value_type = std::decay_t<decltype(colors)>::value_type;
 
-        TRIENGINE_ASSERT(!positions.empty());
+        // Nothing to draw, so free the old buffers instead of uploading.
+        if (positions.empty()) {
+            GLCall(::glNamedBufferData(vbo, 0, nullptr, GL_DYNAMIC_DRAW));
+            num_vertices = 0;
+            return;
+        }
+
         TRIENGINE_ASSERT(colors.size() == positions.size());
         TRIENGINE_ASSERT(normals.size() == positions.size() || normals.empty());
 
@@ -291,6 +306,7 @@ namespace triengine::core
         GLCall(::glNamedBufferSubData(vbo, positions_offset, positions_size_bytes, positions.data()));
         GLCall(::glNamedBufferSubData(vbo, normals_offset, normals_size_bytes, normals.data()));
         GLCall(::glNamedBufferSubData(vbo, colors_offset, colors_size_bytes, colors.data()));
+        num_vertices = static_cast<GLsizei>(positions.size());
 
         //
         // ---------- Setup memory layout (SOA) ----------
@@ -374,8 +390,15 @@ namespace triengine::core
         using color_value_type = std::decay_t<decltype(colors)>::value_type;
         using line_index_value_type = std::decay_t<decltype(line_indices)>::value_type;
 
+        // Nothing to draw, so free the old buffers instead of uploading.
+        if (line_indices.empty()) {
+            GLCall(::glNamedBufferData(vbo, 0, nullptr, GL_DYNAMIC_DRAW));
+            GLCall(::glNamedBufferData(ibo, 0, nullptr, GL_DYNAMIC_DRAW));
+            num_indices = 0;
+            return;
+        }
+
         TRIENGINE_ASSERT(!positions.empty());
-        TRIENGINE_ASSERT(!line_indices.empty());
         TRIENGINE_ASSERT(colors.size() == positions.size());
 
         const GLsizei 
@@ -401,6 +424,7 @@ namespace triengine::core
 
         // Upload indices to IBO
         GLCall(::glNamedBufferData(ibo, total_indices_size_bytes, line_indices.data()/* initial data */, GL_DYNAMIC_DRAW)); // allocate & copy data
+        num_indices = static_cast<GLsizei>(line_indices.size() * line_index_value_type::SizeAtCompileTime);
 
         //
         // ---------- Setup memory layout (SOA) ----------

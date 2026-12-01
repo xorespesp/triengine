@@ -22,6 +22,8 @@ namespace triengine::geometry
         lines.clear();
         lines.reserve(num_of_grids * 4);
 
+        object.line_colors.clear();
+
         const float
             grid_interval = plane_size / static_cast<float>(num_of_grids),
             center_offset = plane_size / 2.0f;
@@ -49,6 +51,7 @@ namespace triengine::geometry
                 }
             }
         }
+        object.mark_dirty();
     }
 
     void lineset_object::create_cube(
@@ -60,6 +63,8 @@ namespace triengine::geometry
             cube_half_size_x = cube_size.x() * 0.5f,
             cube_half_size_y = cube_size.y() * 0.5f,
             cube_half_size_z = cube_size.z() * 0.5f;
+
+        object.line_colors.clear();
 
         object.line_points = {
             // [index 0] front_top_left
@@ -94,6 +99,8 @@ namespace triengine::geometry
             { 2, 6 },
             { 3, 7 }
         };
+
+        object.mark_dirty();
     }
 
     void lineset_object::create_camera_frustum_gizmo(
@@ -161,6 +168,7 @@ namespace triengine::geometry
             add_line(at(distance, -1.0f, 0.0f), at(distance, 1.0f, 0.0f), colors.cross);
             add_line(at(distance, 0.0f, -1.0f), at(distance, 0.0f, 1.0f), colors.cross);
         }
+        object.mark_dirty();
     }
 
 } // namespace

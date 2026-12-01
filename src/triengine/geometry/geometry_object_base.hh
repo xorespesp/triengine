@@ -65,6 +65,7 @@ namespace triengine::geometry
             return _flag_dirty;
         }
 
+        /// NOTE: Call after editing the data members directly. Member functions that change them mark themselves.
         void mark_dirty() const noexcept {
             _flag_dirty = true;
         }

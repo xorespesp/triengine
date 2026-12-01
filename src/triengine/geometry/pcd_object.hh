@@ -113,6 +113,7 @@ namespace triengine::geometry
             return !points.empty() && points.size() == colors.size();
         }
 
+        /// Clears everything except the material, model and visibility.
         void clear();
 
         void paint_uniform_color(const color3_f32& color);

@@ -42,6 +42,7 @@ namespace triengine::core
         GLuint vao{};
         GLuint vbo{};
         GLuint ibo{};
+        GLsizei num_indices{}; /// of the last upload
 
     public:
         mesh_geometry_gpu_rsrc();
@@ -61,6 +62,7 @@ namespace triengine::core
     public:
         GLuint vao{};
         GLuint vbo{};
+        GLsizei num_vertices{}; /// of the last upload
 
     public:
         pcd_geometry_gpu_rsrc();
@@ -81,6 +83,7 @@ namespace triengine::core
         GLuint vao{};
         GLuint vbo{};
         GLuint ibo{};
+        GLsizei num_indices{}; /// of the last upload
 
     public:
         lineset_geometry_gpu_rsrc();

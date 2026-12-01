@@ -197,6 +197,7 @@ namespace triengine::geometry
                 TRIENGINE_ASSERT(false); // not expected
                 break;
             }
+            this->mark_dirty(); // the upload picks colors or UVs by the mode
         }
 
         lighting_mode get_lighting_mode() const noexcept {
@@ -275,6 +276,7 @@ namespace triengine::geometry
         void paint_uniform_color(const color3_f32& color) {
             vertex_colors.clear();
             vertex_colors.resize(vertex_positions.size(), color);
+            this->mark_dirty();
         }
 
         void apply_model_in_place() override {
@@ -316,13 +318,14 @@ namespace triengine::geometry
             return std::fabs(1.0f - std::clamp(alpha, 0.0f, 1.0f)) < std::numeric_limits<float>::epsilon();
         }
 
+        /// Clears everything except the material, shading and lighting modes, model and visibility.
         void clear() {
             vertex_positions.clear();
             vertex_normals.clear();
             vertex_colors.clear();
             vertex_uvs.clear();
             triangle_indices.clear();
-            this->set_shading_mode(_shading_mode); // reset material
+            this->mark_dirty();
         }
 
         // concat operator

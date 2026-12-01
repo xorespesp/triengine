@@ -72,6 +72,7 @@ namespace triengine::geometry
             , static_cast<int64_t>(old_vertices_size) - static_cast<int64_t>(new_vertices_size)
         );
 
+        this->mark_dirty();
         return *this;
     }
 
@@ -134,6 +135,7 @@ namespace triengine::geometry
             , static_cast<int64_t>(old_vertices_size) - static_cast<int64_t>(new_vertices_size)
         );
 
+        this->mark_dirty();
         return *this;
     }
 
@@ -149,6 +151,7 @@ namespace triengine::geometry
             }
         }
 
+        this->mark_dirty();
         return *this;
     }
 
@@ -206,6 +209,7 @@ namespace triengine::geometry
             this->normalize_vertex_normals();
         }
 
+        this->mark_dirty();
         return *this;
     }
 
@@ -218,6 +222,15 @@ namespace triengine::geometry
         {
             TRIENGINE_PANIC("Invalid operation");
         }
+
+        if (rhs.vertex_positions.empty()) {
+            return *this;
+        }
+
+        // An empty mesh takes the normals and colors of `rhs`
+        const bool lhs_empty = vertex_positions.empty();
+        const bool concat_normals = (lhs_empty || this->has_triangle_normals()) && rhs.has_triangle_normals();
+        const bool concat_colors = (lhs_empty || this->has_triangle_colors()) && rhs.has_triangle_colors();
 
         const size_t new_positions_offset = vertex_positions.size();
 
@@ -232,7 +245,7 @@ namespace triengine::geometry
         }
 
         // Concat vertex normals
-        if (this->has_triangle_normals() && rhs.has_triangle_normals())
+        if (concat_normals)
         {
             const size_t new_normals_offset = vertex_normals.size();
             vertex_normals.reserve(vertex_normals.size() + rhs.vertex_normals.size());
@@ -251,7 +264,7 @@ namespace triengine::geometry
         }
 
         // Concat vertex colors
-        if (this->has_triangle_colors() && rhs.has_triangle_colors())
+        if (concat_colors)
         {
             vertex_colors.reserve(vertex_colors.size() + rhs.vertex_colors.size());
             vertex_colors.insert(vertex_colors.end(), rhs.vertex_colors.begin(), rhs.vertex_colors.end());
@@ -276,6 +289,7 @@ namespace triengine::geometry
             }
         }
 
+        this->mark_dirty();
         return *this;
     }
 

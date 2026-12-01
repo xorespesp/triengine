@@ -121,21 +121,25 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& vertex_positions = object->points;
-                const auto& material = object->material;
-
                 // Update VAO (if needed)
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
                 if (object->is_dirty()) {
                     object_gpu_rsrc->update(object);
                     object->clear_dirty();
                 }
+
+                if (object_gpu_rsrc->num_vertices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto& material = object->material;
 
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), material)
                 );
                 _draw_items.push_back(draw_item{
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(vertex_positions.size()),
+                    object_gpu_rsrc->num_vertices,
                     static_cast<uint32_t>(record_index),
                 });
             } // for
@@ -193,21 +197,25 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& vertex_positions = object->points;
-                const auto& material = object->material;
-
                 // Update VAO (if needed)
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
                 if (object->is_dirty()) {
                     object_gpu_rsrc->update(object);
                     object->clear_dirty();
                 }
+
+                if (object_gpu_rsrc->num_vertices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto& material = object->material;
 
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), material)
                 );
                 _draw_items.push_back(draw_item{
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(vertex_positions.size()),
+                    object_gpu_rsrc->num_vertices,
                     static_cast<uint32_t>(record_index),
                 });
             } // for

@@ -115,6 +115,7 @@ namespace triengine::geometry
         points.clear();
         normals.clear();
         colors.clear();
+        this->mark_dirty();
     }
 
     void pcd_object::paint_uniform_color(
@@ -122,6 +123,7 @@ namespace triengine::geometry
     {
         colors.clear();
         colors.resize(points.size(), color);
+        this->mark_dirty();
     }
 
     void pcd_object::colorize_by_axis(
@@ -195,6 +197,7 @@ namespace triengine::geometry
             , static_cast<int64_t>(old_points_size) - static_cast<int64_t>(new_points_size)
         );
     
+        this->mark_dirty();
         return *this;
     }
 
@@ -241,6 +244,7 @@ namespace triengine::geometry
             , static_cast<int64_t>(old_points_size) - static_cast<int64_t>(new_points_size)
         );
 
+        this->mark_dirty();
         return *this;
     }
 

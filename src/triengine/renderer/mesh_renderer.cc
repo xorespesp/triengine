@@ -239,24 +239,26 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_vertex_shading_material();
-
-                TRIENGINE_ASSERT(!triangle_indices.empty());
-                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
-
                 // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
                 if (object->is_dirty()) {
                     object_gpu_rsrc->update(object);
                     object->clear_dirty();
                 }
+
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_vertex_shading_material();
+                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _draw_items.push_back(draw_item{
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                    object_gpu_rsrc->num_indices,
                     static_cast<uint32_t>(record_index),
                 });
             } // for
@@ -318,24 +320,26 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_vertex_shading_material();
-
-                TRIENGINE_ASSERT(!triangle_indices.empty());
-                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
-
                 // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
                 if (object->is_dirty()) {
                     object_gpu_rsrc->update(object);
                     object->clear_dirty();
                 }
+
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_vertex_shading_material();
+                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _draw_items.push_back(draw_item{
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                    object_gpu_rsrc->num_indices,
                     static_cast<uint32_t>(record_index),
                 });
             } // for
@@ -397,24 +401,26 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_vertex_shading_material();
-
-                TRIENGINE_ASSERT(!triangle_indices.empty());
-                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
-
                 // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
                 if (object->is_dirty()) {
                     object_gpu_rsrc->update(object);
                     object->clear_dirty();
                 }
+
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_vertex_shading_material();
+                TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _draw_items.push_back(draw_item{
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                    object_gpu_rsrc->num_indices,
                     static_cast<uint32_t>(record_index),
                 });
             } // for
@@ -491,10 +497,18 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_texture_shading_material();
+                // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
+                if (object->is_dirty()) {
+                    object_gpu_rsrc->update(object);
+                    object->clear_dirty();
+                }
 
-                TRIENGINE_ASSERT(!triangle_indices.empty());
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 // Diffuse, specular color maps; bound with the draw below
@@ -504,19 +518,13 @@ namespace triengine::renderer
                 auto specular_tex2d_gpu_rsrc = gpu_rsrc_mgr->get_texture_2d_resource(material->specular_map);
                 TRIENGINE_ASSERT(specular_tex2d_gpu_rsrc != nullptr && specular_tex2d_gpu_rsrc->is_valid());
 
-                // Update VAO
-                if (object->is_dirty()) {
-                    object_gpu_rsrc->update(object);
-                    object->clear_dirty();
-                }
-
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _lit_texshaded_draw_items.push_back(lit_texshaded_draw_item{
                     {
                         object_gpu_rsrc->vao,
-                        static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                        object_gpu_rsrc->num_indices,
                         static_cast<uint32_t>(record_index),
                     },
                     diffuse_tex2d_gpu_rsrc->id(),
@@ -583,10 +591,18 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_texture_shading_material();
+                // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
+                if (object->is_dirty()) {
+                    object_gpu_rsrc->update(object);
+                    object->clear_dirty();
+                }
 
-                TRIENGINE_ASSERT(!triangle_indices.empty());
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 // Diffuse, specular color maps; bound with the draw below
@@ -596,19 +612,13 @@ namespace triengine::renderer
                 auto specular_tex2d_gpu_rsrc = gpu_rsrc_mgr->get_texture_2d_resource(material->specular_map);
                 TRIENGINE_ASSERT(specular_tex2d_gpu_rsrc != nullptr && specular_tex2d_gpu_rsrc->is_valid());
 
-                // Update VAO
-                if (object->is_dirty()) {
-                    object_gpu_rsrc->update(object);
-                    object->clear_dirty();
-                }
-
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _lit_texshaded_draw_items.push_back(lit_texshaded_draw_item{
                     {
                         object_gpu_rsrc->vao,
-                        static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                        object_gpu_rsrc->num_indices,
                         static_cast<uint32_t>(record_index),
                     },
                     diffuse_tex2d_gpu_rsrc->id(),
@@ -675,10 +685,18 @@ namespace triengine::renderer
                     continue;
                 }
 
-                const auto& triangle_indices = object->triangle_indices;
-                const auto* const material = object->get_texture_shading_material();
+                // Update VAO
+                // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
+                if (object->is_dirty()) {
+                    object_gpu_rsrc->update(object);
+                    object->clear_dirty();
+                }
 
-                TRIENGINE_ASSERT(!triangle_indices.empty());
+                if (object_gpu_rsrc->num_indices == 0) {
+                    continue; // nothing to draw
+                }
+
+                const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
 
                 // Diffuse, specular color maps; bound with the draw below
@@ -688,19 +706,13 @@ namespace triengine::renderer
                 auto specular_tex2d_gpu_rsrc = gpu_rsrc_mgr->get_texture_2d_resource(material->specular_map);
                 TRIENGINE_ASSERT(specular_tex2d_gpu_rsrc != nullptr && specular_tex2d_gpu_rsrc->is_valid());
 
-                // Update VAO
-                if (object->is_dirty()) {
-                    object_gpu_rsrc->update(object);
-                    object->clear_dirty();
-                }
-
                 const size_t record_index = object_records.push_back(
                     make_phong_shaded_object_record(object->get_model(), *material)
                 );
                 _lit_texshaded_draw_items.push_back(lit_texshaded_draw_item{
                     {
                         object_gpu_rsrc->vao,
-                        static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                        object_gpu_rsrc->num_indices,
                         static_cast<uint32_t>(record_index),
                     },
                     diffuse_tex2d_gpu_rsrc->id(),
@@ -804,24 +816,26 @@ namespace triengine::renderer
                 continue;
             }
 
-            const auto& triangle_indices = object->triangle_indices;
-            const auto* const material = object->get_vertex_shading_material();
-
-            TRIENGINE_ASSERT(!triangle_indices.empty());
-            TRIENGINE_ASSERT(material != nullptr);
-
             // Update VAO
+            // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
             if (object->is_dirty()) {
                 object_gpu_rsrc->update(object);
                 object->clear_dirty();
             }
+
+            if (object_gpu_rsrc->num_indices == 0) {
+                continue; // nothing to draw
+            }
+
+            const auto* const material = object->get_vertex_shading_material();
+            TRIENGINE_ASSERT(material != nullptr);
 
             const size_t record_index = object_records->push_back(
                 make_phong_shaded_object_record(object->get_model(), *material)
             );
             _draw_items.push_back(draw_item{
                 object_gpu_rsrc->vao,
-                static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                object_gpu_rsrc->num_indices,
                 static_cast<uint32_t>(record_index),
             });
         } // for
@@ -911,22 +925,24 @@ namespace triengine::renderer
                 continue;
             }
 
-            const auto& triangle_indices = object->triangle_indices;
-            const auto* const material = object->get_texture_shading_material();
+            // Update VAO
+            // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
+            if (object->is_dirty()) {
+                object_gpu_rsrc->update(object);
+                object->clear_dirty();
+            }
 
-            TRIENGINE_ASSERT(!triangle_indices.empty());
-            // Unlit only needs the diffuse map (specular map is ignored), so do not require full is_valid().
+            if (object_gpu_rsrc->num_indices == 0) {
+                continue; // nothing to draw
+            }
+
+            const auto* const material = object->get_texture_shading_material();
+            // NOTE: Unlit only needs the diffuse map (specular map is ignored), so do not require full is_valid().
             TRIENGINE_ASSERT(material != nullptr && material->diffuse_map != kInvalidTextureHandle);
 
             // Diffuse(base color) map; bound with the draw below
             auto diffuse_tex2d_gpu_rsrc = gpu_rsrc_mgr->get_texture_2d_resource(material->diffuse_map);
             TRIENGINE_ASSERT(diffuse_tex2d_gpu_rsrc != nullptr && diffuse_tex2d_gpu_rsrc->is_valid());
-
-            // Update VAO
-            if (object->is_dirty()) {
-                object_gpu_rsrc->update(object);
-                object->clear_dirty();
-            }
 
             const size_t record_index = object_records->push_back(
                 make_phong_shaded_object_record(object->get_model(), *material)
@@ -934,7 +950,7 @@ namespace triengine::renderer
             _unlit_texshaded_draw_items.push_back(unlit_texshaded_draw_item{
                 {
                     object_gpu_rsrc->vao,
-                    static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                    object_gpu_rsrc->num_indices,
                     static_cast<uint32_t>(record_index),
                 },
                 diffuse_tex2d_gpu_rsrc->id(),
@@ -1002,14 +1018,15 @@ namespace triengine::renderer
                 continue;
             }
 
-            const auto& triangle_indices = object->triangle_indices;
-
-            TRIENGINE_ASSERT(!triangle_indices.empty());
-
             // Update VAO (if needed)
+            // NOTE: Update first, so the draw count is current and an empty object is skipped before its material is read.
             if (object->is_dirty()) {
                 object_gpu_rsrc->update(object);
                 object->clear_dirty();
+            }
+
+            if (object_gpu_rsrc->num_indices == 0) {
+                continue; // nothing to draw
             }
 
             // The record carries the material of the shading mode; this pass reads only `model` and the normal matrix
@@ -1021,7 +1038,7 @@ namespace triengine::renderer
             );
             _draw_items.push_back(draw_item{
                 object_gpu_rsrc->vao,
-                static_cast<int32_t>(triangle_indices.size() * std::decay_t<decltype(triangle_indices)>::value_type::SizeAtCompileTime),
+                object_gpu_rsrc->num_indices,
                 static_cast<uint32_t>(record_index),
             });
         } // for

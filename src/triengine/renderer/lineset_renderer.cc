@@ -99,18 +99,21 @@ namespace triengine::renderer
                 continue;
             }
 
-            const auto& line_indices = object->line_indices;
-
             // Update VAO (if needed)
+            // NOTE: Update first, so the draw count is current and an empty object is skipped.
             if (object->is_dirty()) {
                 object_gpu_rsrc->update(object); 
                 object->clear_dirty();
             }
 
+            if (object_gpu_rsrc->num_indices == 0) {
+                continue; // nothing to draw
+            }
+
             const size_t model_index = object_models.push_back(object->get_model());
             _draw_items.push_back(draw_item{
                 object_gpu_rsrc->vao,
-                static_cast<int32_t>(line_indices.size() * std::decay_t<decltype(line_indices)>::value_type::SizeAtCompileTime),
+                object_gpu_rsrc->num_indices,
                 static_cast<uint32_t>(model_index),
             });
         } // for

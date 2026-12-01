@@ -17,9 +17,6 @@ namespace triengine::geometry
         color3_f32 cross{ 0.40f, 0.40f, 0.42f };   /// crosses on the rectangles
     };
 
-    // Refs:
-    // https://github.com/isl-org/Open3D/blob/main/cpp/open3d/geometry/LineSet.h
-
     class lineset_object
         : public geometry_object_base
     {
@@ -58,6 +55,7 @@ namespace triengine::geometry
         void paint_uniform_color(const color3_f32& color) {
             line_colors.clear();
             line_colors.resize(line_points.size(), color);
+            this->mark_dirty();
         }
 
         void apply_model_in_place() override {
@@ -79,6 +77,14 @@ namespace triengine::geometry
         
         vec3_f32 get_center() const override {
             return this->compute_center(line_points);
+        }
+
+        /// Clears everything except the model and visibility.
+        void clear() {
+            line_points.clear();
+            line_indices.clear();
+            line_colors.clear();
+            this->mark_dirty();
         }
 
     public:

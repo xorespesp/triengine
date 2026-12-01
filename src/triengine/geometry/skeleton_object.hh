@@ -16,8 +16,8 @@ namespace triengine::geometry
     // `skeleton_pose_t` entries are addressed by this same id.
     using skeleton_joint_id_t = size_t/* index */;
 
-    // A bone's id within a skeleton: 0, 1, 2, ... in bone-add order, returned by 
-    // `skeleton_object::builder::add_bone`.
+    // A bone's id within a skeleton. Assigned 0, 1, 2, ... in bone-add order
+    // and returned by `skeleton_object::builder::add_bone`.
     using skeleton_bone_id_t = size_t/* index */;
 
     // Immutable visual description of a single joint (a sphere). (fixed at creation)
