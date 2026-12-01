@@ -118,6 +118,9 @@ namespace triengine::geometry
 
             // add (sectorCount+1) vertices per stack
             for (int j = 0; j <= sector_count; ++j) {
+                // A pole has one vertex per triangle, so no triangle would use the first top or the last bottom one
+                if ((i == 0 && j == 0) || (i == stack_count && j == sector_count)) { continue; }
+
                 sector_angle = j * sector_step; // starting from 0 to 2pi
 
                 // vertex position
@@ -139,10 +142,10 @@ namespace triengine::geometry
         //  |  / |
         //  | /  |
         //  k2--k2+1
-        uint32_t k1 = 0, k2 = 0;
+        int32_t k1 = 0, k2 = 0;
         for (int i = 0; i < stack_count; ++i) {
-            k1 = i * (sector_count + 1); // beginning of current stack
-            k2 = k1 + sector_count + 1;  // beginning of next stack
+            k1 = i * (sector_count + 1) - 1; // beginning of current stack (one earlier, the top lacks its first vertex)
+            k2 = k1 + sector_count + 1;      // beginning of next stack
 
             for (int j = 0; j < sector_count; ++j, ++k1, ++k2) {
                 // 2 triangles per sector excluding 1st and last stacks
