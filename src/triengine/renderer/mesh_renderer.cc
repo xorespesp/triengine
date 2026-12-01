@@ -249,6 +249,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_vertex_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -330,6 +331,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_vertex_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -411,6 +413,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_vertex_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -507,6 +510,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -601,6 +605,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -695,6 +700,7 @@ namespace triengine::renderer
                 if (object_gpu_rsrc->num_indices == 0) {
                     continue; // nothing to draw
                 }
+                TRIENGINE_ASSERT(object_gpu_rsrc->has_normals); // lighting needs normals
 
                 const auto* const material = object->get_texture_shading_material();
                 TRIENGINE_ASSERT(material != nullptr && material->is_valid());
@@ -1025,7 +1031,7 @@ namespace triengine::renderer
                 object->clear_dirty();
             }
 
-            if (object_gpu_rsrc->num_indices == 0) {
+            if (object_gpu_rsrc->num_indices == 0 || !object_gpu_rsrc->has_normals) {
                 continue; // nothing to draw
             }
 

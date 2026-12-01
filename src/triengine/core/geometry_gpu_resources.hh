@@ -43,6 +43,7 @@ namespace triengine::core
         GLuint vbo{};
         GLuint ibo{};
         GLsizei num_indices{}; /// of the last upload
+        bool has_normals{}; /// of the last upload
 
     public:
         mesh_geometry_gpu_rsrc();

@@ -87,8 +87,12 @@ namespace triengine::core
             GLCall(::glNamedBufferData(vbo, 0, nullptr, GL_DYNAMIC_DRAW));
             GLCall(::glNamedBufferData(ibo, 0, nullptr, GL_DYNAMIC_DRAW));
             num_indices = 0;
+            has_normals = false;
             return;
         }
+
+        // Without normals the normal attribute reads the colors or UVs, so only unlit meshes may leave them out
+        has_normals = !mesh_object->vertex_normals.empty();
 
         switch (mesh_object->get_shading_mode()) {
         case geometry::mesh_object::shading_mode::vertex:
