@@ -233,19 +233,19 @@ namespace triengine::geometry
             return !vertex_positions.empty() && !triangle_indices.empty();
         }
 
-        /// Returns `true` if the mesh contains triangle normals
-        bool has_triangle_normals() const {
-            return this->has_triangles() && vertex_normals.size() > 0;
+        /// Returns `true` if every vertex has a normal
+        bool has_vertex_normals() const {
+            return !vertex_positions.empty() && vertex_normals.size() == vertex_positions.size();
         }
 
-        /// Returns `true` if the mesh contains triangle's vertex color
-        bool has_triangle_colors() const {
-            return this->has_triangles() && vertex_colors.size() > 0;
+        /// Returns `true` if every vertex has a color
+        bool has_vertex_colors() const {
+            return !vertex_positions.empty() && vertex_colors.size() == vertex_positions.size();
         }
 
-        /// Returns `true` if the mesh contains triangle's uv map
-        bool has_triangle_uvs() const {
-            return this->has_triangles() && vertex_uvs.size() > 0;
+        /// Returns `true` if every vertex has a UV
+        bool has_vertex_uvs() const {
+            return !vertex_positions.empty() && vertex_uvs.size() == vertex_positions.size();
         }
 
         ///// Returns `true` if the mesh has texture
@@ -260,7 +260,7 @@ namespace triengine::geometry
         //    return !materials_.empty();
         //}
 
-        /// Removes duplicated vertieces.
+        /// Merges vertices at the same position. The first one's normal, color and UV are kept.
         mesh_object& remove_duplicated_vertices();
 
         /// Removes vertices from the triangle mesh that are 
@@ -328,7 +328,7 @@ namespace triengine::geometry
             this->mark_dirty();
         }
 
-        // concat operator
+        /// Appends the geometry of `rhs` with its model baked in. The material, modes and model of this mesh stay.
         mesh_object& operator+=(
             const mesh_object& rhs
         );

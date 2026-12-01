@@ -8,17 +8,9 @@ namespace triengine::geometry
 {
     mesh_object& mesh_object::remove_duplicated_vertices()
     {
-        const bool has_vertex_normals = this->has_triangle_normals();
-        const bool has_vertex_colors = this->has_triangle_colors();
-        const bool has_vertex_uvs = this->has_triangle_uvs();
-
-        if (has_vertex_uvs) {
-            TRIENGINE_WARN(
-                "%s : The mesh #%llX contains triangle uvs that are not handled in this operation"
-                , __func__
-                , this->get_id()
-            );
-        }
+        const bool has_vertex_normals = this->has_vertex_normals();
+        const bool has_vertex_colors = this->has_vertex_colors();
+        const bool has_vertex_uvs = this->has_vertex_uvs();
 
         const size_t old_vertices_size = vertex_positions.size();
 
@@ -44,6 +36,7 @@ namespace triengine::geometry
                 vertex_positions[new_idx] = vertex_positions[old_idx];
                 if (has_vertex_normals) { vertex_normals[new_idx] = vertex_normals[old_idx]; }
                 if (has_vertex_colors) { vertex_colors[new_idx] = vertex_colors[old_idx]; }
+                if (has_vertex_uvs) { vertex_uvs[new_idx] = vertex_uvs[old_idx]; }
 
                 old_idx_2_new_idx_map[old_idx] = new_idx;
                 ++new_idx;
@@ -59,6 +52,7 @@ namespace triengine::geometry
         vertex_positions.resize(new_vertices_size);
         if (has_vertex_normals) { vertex_normals.resize(new_vertices_size); }
         if (has_vertex_colors) { vertex_colors.resize(new_vertices_size); }
+        if (has_vertex_uvs) { vertex_uvs.resize(new_vertices_size); }
         if (new_vertices_size < old_vertices_size) {
             for (auto& triangle_indice : triangle_indices) {
                 triangle_indice(0) = static_cast<int32_t>(old_idx_2_new_idx_map[triangle_indice(0)]);
@@ -78,17 +72,9 @@ namespace triengine::geometry
 
     mesh_object& mesh_object::remove_unreferenced_vertices()
     {
-        const bool has_vertex_normals = this->has_triangle_normals();
-        const bool has_vertex_colors = this->has_triangle_colors();
-        const bool has_vertex_uvs = this->has_triangle_uvs();
-
-        if (has_vertex_uvs) {
-            TRIENGINE_WARN(
-                "%s : The mesh #%llX contains triangle uvs that are not handled in this operation"
-                , __func__
-                , this->get_id()
-            );
-        }
+        const bool has_vertex_normals = this->has_vertex_normals();
+        const bool has_vertex_colors = this->has_vertex_colors();
+        const bool has_vertex_uvs = this->has_vertex_uvs();
 
         const size_t old_vertices_size = vertex_positions.size();
 
@@ -111,6 +97,7 @@ namespace triengine::geometry
                 vertex_positions[new_idx] = vertex_positions[old_idx];
                 if (has_vertex_normals) { vertex_normals[new_idx] = vertex_normals[old_idx]; }
                 if (has_vertex_colors) { vertex_colors[new_idx] = vertex_colors[old_idx]; }
+                if (has_vertex_uvs) { vertex_uvs[new_idx] = vertex_uvs[old_idx]; }
 
                 old_idx_2_new_idx_map[old_idx] = new_idx;
                 ++new_idx;
@@ -122,6 +109,7 @@ namespace triengine::geometry
         vertex_positions.resize(new_vertices_size);
         if (has_vertex_normals) { vertex_normals.resize(new_vertices_size); }
         if (has_vertex_colors) { vertex_colors.resize(new_vertices_size); }
+        if (has_vertex_uvs) { vertex_uvs.resize(new_vertices_size); }
         if (new_vertices_size < old_vertices_size) {
             for (auto& triangle_indice : triangle_indices) {
                 triangle_indice(0) = static_cast<int32_t>(old_idx_2_new_idx_map[triangle_indice(0)]);
@@ -227,10 +215,11 @@ namespace triengine::geometry
             return *this;
         }
 
-        // An empty mesh takes the normals and colors of `rhs`
+        // An empty mesh takes the normals, colors and UVs of `rhs`
         const bool lhs_empty = vertex_positions.empty();
-        const bool concat_normals = (lhs_empty || this->has_triangle_normals()) && rhs.has_triangle_normals();
-        const bool concat_colors = (lhs_empty || this->has_triangle_colors()) && rhs.has_triangle_colors();
+        const bool concat_normals = (lhs_empty || this->has_vertex_normals()) && rhs.has_vertex_normals();
+        const bool concat_colors = (lhs_empty || this->has_vertex_colors()) && rhs.has_vertex_colors();
+        const bool concat_uvs = (lhs_empty || this->has_vertex_uvs()) && rhs.has_vertex_uvs();
 
         const size_t new_positions_offset = vertex_positions.size();
 
@@ -272,6 +261,16 @@ namespace triengine::geometry
         else
         {
             vertex_colors.clear();
+        }
+
+        // Concat vertex UVs
+        if (concat_uvs)
+        {
+            vertex_uvs.insert(vertex_uvs.end(), rhs.vertex_uvs.begin(), rhs.vertex_uvs.end());
+        }
+        else
+        {
+            vertex_uvs.clear();
         }
 
         // Concat vertex indices
