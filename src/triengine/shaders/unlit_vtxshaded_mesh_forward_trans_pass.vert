@@ -11,7 +11,7 @@ layout(location = 2) in vec3 vsi_vertColor; // vertex color (location 1 normal i
 ////////////////////////////////////////////
 out VS_OUT
 {
-    vec3 fragPosInView; // view-space fragment position (for MBOIT weight)
+    vec3 fragPosInView; // view-space fragment position (for fog & MBOIT weight)
     vec3 fragColor; // fragment color
     flat uint objectIndex; // index of the object's record in `u_phongShadedObjects`
 } vso;

@@ -11,6 +11,7 @@ layout(location = 2) in vec3 vsi_vertColor; // vertex color (location 1 normal i
 ////////////////////////////////////////////
 out VS_OUT
 {
+    vec3 fragPosInView; // view-space fragment position
     vec3 fragColor; // fragment color
 } vso;
 
@@ -24,6 +25,7 @@ void main()
 {
     mat4 model = u_phongShadedObjects.elements[gl_BaseInstance].model;
 
+    vso.fragPosInView = vec3(u_view * (model * vec4(vsi_vertPos, 1.0)));
     vso.fragColor = vsi_vertColor;
-    gl_Position = u_proj * (u_view * (model * vec4(vsi_vertPos, 1.0)));
+    gl_Position = u_proj * vec4(vso.fragPosInView, 1.0);
 }

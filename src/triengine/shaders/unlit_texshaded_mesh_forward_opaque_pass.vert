@@ -11,6 +11,7 @@ layout(location = 2) in vec2 vsi_texCoords; // texture uv coordinate (location 1
 ////////////////////////////////////////////
 out VS_OUT
 {
+    vec3 fragPosInView; // view-space fragment position
     vec2 texCoords; // texture uv coordinate
 } vso;
 
@@ -24,6 +25,7 @@ void main()
 {
     mat4 model = u_phongShadedObjects.elements[gl_BaseInstance].model;
 
+    vso.fragPosInView = vec3(u_view * (model * vec4(vsi_vertPos, 1.0)));
     vso.texCoords = vsi_texCoords;
-    gl_Position = u_proj * (u_view * (model * vec4(vsi_vertPos, 1.0)));
+    gl_Position = u_proj * vec4(vso.fragPosInView, 1.0);
 }

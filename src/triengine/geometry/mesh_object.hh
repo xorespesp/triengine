@@ -38,7 +38,7 @@ namespace triengine::geometry
         enum class lighting_mode
         {
             lit, /// base color is shaded by scene lights
-            unlit /// base color is output as-is, no lighting applied
+            unlit /// scene lighting is not applied to the base color (except for fog)
         };
 
         /// NOTE: Only used in vertex-shading mode
