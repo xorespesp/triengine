@@ -1,3 +1,6 @@
+// Screen Quad Vertex Shader
+// NOTE: Shared by all full-screen passes, except ones that need their own vertex work (e.g. SMAA)
+
 ////////////////////////////////////////////
 // shader inputs
 ////////////////////////////////////////////

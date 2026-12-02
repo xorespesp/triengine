@@ -140,13 +140,13 @@ namespace triengine::core
         _bloom_effect.create(*glctx);
 
         _deferred_lighting_shader
-            .attach_vertex_shader({ shader_ldr->load("deferred_lighting_pass.vert")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
             .attach_fragment_shader({ shader_ldr->load("deferred_lighting_pass.frag")->c_str() })
             .link();
         renderer::verify_lighting_block(_deferred_lighting_shader);
 
         _mboit_composite_shader
-            .attach_vertex_shader({ shader_ldr->load("mboit_composite_pass.vert")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
             .attach_fragment_shader({ shader_ldr->load("mboit_composite_pass.frag")->c_str() })
             .link();
 
@@ -171,7 +171,7 @@ namespace triengine::core
             .link();
 
         _overlay_composite_shader
-            .attach_vertex_shader({ shader_ldr->load("overlay_pass.vert")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
             .attach_fragment_shader({ shader_ldr->load("overlay_pass.frag")->c_str() })
             .link();
 
