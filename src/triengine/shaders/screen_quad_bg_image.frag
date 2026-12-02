@@ -6,12 +6,12 @@
 ////////////////////////////////////////////
 in VS_OUT {
     vec2 texCoord;
-} fi;
+} fsi;
 
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout (location = 0) out vec4 fo_frag;
+layout (location = 0) out vec4 fso_frag;
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -23,13 +23,13 @@ uniform vec4 u_letterboxColor;     // bar color for the contain fit mode (= bg_c
 void main()
 {
     // Scale the UV around its center so the image keeps its aspect ratio.
-    vec2 uv = 0.5 + (fi.texCoord - 0.5) * u_uvScale;
+    vec2 uv = 0.5 + (fsi.texCoord - 0.5) * u_uvScale;
 
     // Only the contain fit mode produces UVs outside [0, 1] (letterbox bars);
     // stretch and cover keep the UV in range, so this branch never triggers for them.
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-        fo_frag = u_letterboxColor;
+        fso_frag = u_letterboxColor;
     } else {
-        fo_frag = texture(u_bgImage, uv);
+        fso_frag = texture(u_bgImage, uv);
     }
 }

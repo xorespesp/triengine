@@ -8,12 +8,12 @@ in VS_OUT {
     vec2 texCoord;
     vec3 viewSpacePos; // view(camera) space position of the 3d label (for depth comparison)
     vec2 screenSpacePos; // screen space position of the 3d label (for depth texture sampling)
-} fi;
+} fsi;
 
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout (location = 0) out vec4 fo_textFragColor; // output text fragment color
+layout (location = 0) out vec4 fso_textFragColor; // output text fragment color
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -55,7 +55,7 @@ bool isTextOccluded(float textDepth, vec2 textScreenPos) {
 void main()
 {    
     // Sample the glyph texture
-    const vec4 sampled = vec4(1.0, 1.0, 1.0, texture(u_glyphAtlasTexture, fi.texCoord).r);
+    const vec4 sampled = vec4(1.0, 1.0, 1.0, texture(u_glyphAtlasTexture, fsi.texCoord).r);
     vec4 textColor = vec4(u_textColor, 1.0) * sampled;
     
     // Early exit if alpha is too low
@@ -64,13 +64,13 @@ void main()
     }
     
     // Get text depth in linear view space
-    const float textDepth = -fi.viewSpacePos.z; // Negate to make positive (view space has negative Z)
+    const float textDepth = -fsi.viewSpacePos.z; // Negate to make positive (view space has negative Z)
     
-    if (isTextOccluded(textDepth, fi.screenSpacePos)) {
+    if (isTextOccluded(textDepth, fsi.screenSpacePos)) {
         // Text is occluded
         textColor.rgb *= 0.7;  // Slightly darken occluded text
         textColor.a *= u_occlusionAlpha;
     }
     
-    fo_textFragColor = textColor;
+    fso_textFragColor = textColor;
 }

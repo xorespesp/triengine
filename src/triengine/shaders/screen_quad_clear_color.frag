@@ -5,12 +5,12 @@
 ////////////////////////////////////////////
 in VS_OUT {
     vec2 texCoord;
-} fi;
+} fsi;
 
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout (location = 0) out vec4 fo_frag;
+layout (location = 0) out vec4 fso_frag;
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -19,5 +19,5 @@ uniform vec4 u_clearColor; // Solid color to fill the screen quad
 
 void main()
 {
-	fo_frag = u_clearColor; // Fill the screen quad with the solid color
+	fso_frag = u_clearColor; // Fill the screen quad with the solid color
 }

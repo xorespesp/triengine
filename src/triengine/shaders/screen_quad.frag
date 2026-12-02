@@ -3,12 +3,12 @@
 ////////////////////////////////////////////
 in VS_OUT {
     vec2 texCoord;
-} fi;
+} fsi;
 
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-layout (location = 0) out vec4 fo_fragColor;
+layout (location = 0) out vec4 fso_fragColor;
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -17,6 +17,6 @@ layout (binding = 0) uniform sampler2D u_screenTexture; // screen image texture
 
 void main()
 {
-    vec4 colorPixel = texture(u_screenTexture, fi.texCoord).rgba;
-    fo_fragColor = colorPixel.rgba; //vec4(colorPixel.rgb, 1.0f);
+    vec4 colorPixel = texture(u_screenTexture, fsi.texCoord).rgba;
+    fso_fragColor = colorPixel.rgba; //vec4(colorPixel.rgb, 1.0f);
 }

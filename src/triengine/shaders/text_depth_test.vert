@@ -4,8 +4,8 @@
 ////////////////////////////////////////////
 // shader inputs
 ////////////////////////////////////////////
-layout (location = 0) in vec2 vi_glyphQuadVertPos;  // local vertex positions of glyph quad
-layout (location = 1) in vec2 vi_glyphQuadTexCoord; // local uv coordinates of glyph quad
+layout (location = 0) in vec2 vsi_glyphQuadVertPos;  // local vertex positions of glyph quad
+layout (location = 1) in vec2 vsi_glyphQuadTexCoord; // local uv coordinates of glyph quad
 
 ////////////////////////////////////////////
 // shader outputs
@@ -14,7 +14,7 @@ out VS_OUT {
     vec2 texCoord;
     vec3 viewSpacePos; // view(camera) space position of the 3d label (for depth comparison)
     vec2 screenSpacePos; // screen space position of the 3d label (for depth texture sampling)
-} vo;
+} vso;
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -43,7 +43,7 @@ void main()
 
     gl_Position = u_glyphQuadProj 
                 * glyphQuadModel
-                * vec4(vi_glyphQuadVertPos.xy, 0.0, 1.0);
+                * vec4(vsi_glyphQuadVertPos.xy, 0.0, 1.0);
                 
     // [NOTE]
     // OpenGL texture coordinate origin: Bottom-Left of the image
@@ -53,19 +53,19 @@ void main()
     // at v=0 (bottom of texture), resulting in the glyph being stored upside-down in VRAM.
     // Therefore, when reading the Quad's local UV (0.0~1.0), the y-axis must be flipped (1.0 - y)
     // to sample the upside-down stored texture in the correct orientation.
-    const vec2 flippedTexCoord = vec2(vi_glyphQuadTexCoord.x, 1.0 - vi_glyphQuadTexCoord.y);
+    const vec2 flippedTexCoord = vec2(vsi_glyphQuadTexCoord.x, 1.0 - vsi_glyphQuadTexCoord.y);
 
     // [UV Coordinate Mapping]
-    // `vi_glyphQuadTexCoord` is in the range (0,0)~(1,1).
+    // `vsi_glyphQuadTexCoord` is in the range (0,0)~(1,1).
     // This is scaled/translated to a specific region within the atlas (glyphTexUVRect).
     // glyphTexUVRect.xy = uv_min (start position)
     // glyphTexUVRect.zw = uv_width, uv_height (size)
-    vo.texCoord = glyphTexUVRect.xy + (flippedTexCoord * glyphTexUVRect.zw);
+    vso.texCoord = glyphTexUVRect.xy + (flippedTexCoord * glyphTexUVRect.zw);
 
-    vo.viewSpacePos = u_textViewSpacePos;
+    vso.viewSpacePos = u_textViewSpacePos;
     
     // Transform view space to screen space
-    vec4 clipSpacePos = u_cameraProj * vec4(vo.viewSpacePos, 1.0); // view space -> clip space
+    vec4 clipSpacePos = u_cameraProj * vec4(vso.viewSpacePos, 1.0); // view space -> clip space
     vec3 ndcSpacePos = clipSpacePos.xyz / clipSpacePos.w; // clip space -> NDC space (perspective division)
-    vo.screenSpacePos = ndcSpacePos.xy * 0.5 + 0.5; // NDC space [-1, 1] -> screen space [0, 1]
+    vso.screenSpacePos = ndcSpacePos.xy * 0.5 + 0.5; // NDC space [-1, 1] -> screen space [0, 1]
 }
