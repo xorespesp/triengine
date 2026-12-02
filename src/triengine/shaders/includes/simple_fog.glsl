@@ -55,3 +55,16 @@ struct SimpleFogOptions
     float density; // fog density (0.0: no fog, higher value: den
     float startDist; // distance at which fog starts (from the camera)
 };
+
+// Blends `shadedColor` toward the fog color by how far `posInView` is from the camera.
+// NOTE: Call it before tone mapping. The LDR fog color is mixed into the linear HDR `shadedColor` without conversion.
+vec3 applySimpleFog(SimpleFogOptions fog, vec3 shadedColor, vec3 posInView)
+{
+    if (!fog.enabled) {
+        return shadedColor;
+    }
+
+    const float distToCamera = distance(vec3(0.0, 0.0, 0.0), posInView);
+    const float fogFactor = simpleFogExp2WithMinDist(distToCamera, fog.density, fog.startDist);
+    return mix(fog.color, shadedColor, fogFactor);
+}
