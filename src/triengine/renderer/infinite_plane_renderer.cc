@@ -29,24 +29,24 @@ namespace triengine::renderer
         const auto shader_ldr = glctx.get_shader_loader();
 
         _transparent_grid_shader
-            .attach_vertex_shader({ shader_ldr->load("inf_plane.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("inf_plane_transparent_grid.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/inf_plane.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/inf_plane_transparent_grid.frag")->c_str() })
             .link();
         verify_camera_block(_transparent_grid_shader);
         verify_lighting_block(_transparent_grid_shader);
         verify_mboit_block(_transparent_grid_shader);
 
         _box_filtered_grid_shader
-            .attach_vertex_shader({ shader_ldr->load("inf_plane.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("inf_plane_boxed_grid.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/inf_plane.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/inf_plane_boxed_grid.frag")->c_str() })
             .link();
         verify_camera_block(_box_filtered_grid_shader);
         verify_lighting_block(_box_filtered_grid_shader);
         verify_mboit_block(_box_filtered_grid_shader);
 
         _box_filtered_chess_shader
-            .attach_vertex_shader({ shader_ldr->load("inf_plane.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("inf_plane_boxed_chess.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/inf_plane.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/inf_plane_boxed_chess.frag")->c_str() })
             .link();
         verify_camera_block(_box_filtered_chess_shader);
         verify_lighting_block(_box_filtered_chess_shader);

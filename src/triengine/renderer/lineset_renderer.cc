@@ -32,8 +32,8 @@ namespace triengine::renderer
 
         // Create shader program
         _shader
-            .attach_vertex_shader({ shader_ldr->load("lineset_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("lineset_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/lineset_forward_opaque_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/lineset_forward_opaque_pass.frag")->c_str() })
             .link();
         verify_camera_block(_shader);
         verify_lighting_block(_shader);

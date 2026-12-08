@@ -232,18 +232,18 @@ namespace triengine::core
         // Shaders
         // ------------------------------------------------------------------
         _downsample_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("bloom_downsample_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/bloom_downsample_pass.frag")->c_str() })
             .link();
 
         _upsample_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("bloom_upsample_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/bloom_upsample_pass.frag")->c_str() })
             .link();
 
         _composite_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("bloom_composite_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/bloom_composite_pass.frag")->c_str() })
             .link();
 
         _initialized = true;

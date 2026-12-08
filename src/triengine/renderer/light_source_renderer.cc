@@ -103,8 +103,8 @@ namespace triengine::renderer
 
         // Create shader program
         _point_light_source_shader
-            .attach_vertex_shader({ shader_ldr->load("point_light_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("point_light_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/point_light_forward_opaque_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/point_light_forward_opaque_pass.frag")->c_str() })
             .link();
         verify_camera_block(_point_light_source_shader);
 

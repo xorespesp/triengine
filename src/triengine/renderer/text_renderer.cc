@@ -615,13 +615,13 @@ namespace triengine::renderer
 
         // Create shader program
         new_ctx->text_shader
-            .attach_vertex_shader({ shader_ldr->load("text.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("text.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/text.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/text.frag")->c_str() })
             .link();
 
         new_ctx->text_depth_test_shader
-            .attach_vertex_shader({ shader_ldr->load("text_depth_test.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("text_depth_test.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/text_depth_test.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/text_depth_test.frag")->c_str() })
             .link();
 
         _ctx = std::move(new_ctx);

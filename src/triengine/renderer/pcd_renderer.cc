@@ -35,16 +35,16 @@ namespace triengine::renderer
 
         // Create shader program
         _deferred_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("pcd_deferred_geom_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("pcd_deferred_geom_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/pcd_deferred_geom_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/pcd_deferred_geom_pass.frag")->c_str() })
             .link();
         verify_camera_block(_deferred_opaque_pass_shader);
         verify_phong_shaded_object_block(_deferred_opaque_pass_shader);
         _deferred_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("pcd_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("pcd_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/pcd_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/pcd_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_forward_trans_pass_shader);
         verify_lighting_block(_forward_trans_pass_shader);

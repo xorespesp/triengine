@@ -140,54 +140,54 @@ namespace triengine::core
         _bloom_effect.create(*glctx);
 
         _deferred_lighting_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("deferred_lighting_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/deferred_lighting_pass.frag")->c_str() })
             .link();
         renderer::verify_lighting_block(_deferred_lighting_shader);
 
         _mboit_composite_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("mboit_composite_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/mboit_composite_pass.frag")->c_str() })
             .link();
 
         _screen_quad_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("screen_quad.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/screen_quad.frag")->c_str() })
             .link();
 
         _screen_quad_bg_img_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("screen_quad_bg_image.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/screen_quad_bg_image.frag")->c_str() })
             .link();
 
         _hdr_screen_quad_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("screen_quad_hdr.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/screen_quad_hdr.frag")->c_str() })
             .link();
 
         _clear_color_screen_quad_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("screen_quad_clear_color.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/screen_quad_clear_color.frag")->c_str() })
             .link();
 
         _overlay_composite_shader
-            .attach_vertex_shader({ shader_ldr->load("screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("overlay_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/overlay_pass.frag")->c_str() })
             .link();
 
         _smaa_edge_detect_shader
-            .attach_vertex_shader({ shader_ldr->load("smaa_edge_detect_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("smaa_edge_detect_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/smaa_edge_detect_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/smaa_edge_detect_pass.frag")->c_str() })
             .link();
 
         _smaa_blend_weight_shader
-            .attach_vertex_shader({ shader_ldr->load("smaa_blend_weight_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("smaa_blend_weight_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/smaa_blend_weight_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/smaa_blend_weight_pass.frag")->c_str() })
             .link();
 
         _smaa_neighbor_blend_shader
-            .attach_vertex_shader({ shader_ldr->load("smaa_neighbor_blend_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("smaa_neighbor_blend_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("screenspace/smaa_neighbor_blend_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/smaa_neighbor_blend_pass.frag")->c_str() })
             .link();
 
         // Create screen-quad VAO
