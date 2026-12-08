@@ -227,7 +227,19 @@ namespace demo::scene
         colorize_settings _colorize;
         std::vector<color3_f32> _pcd_colors_original; // colors as loaded, before any colorize
 
+        // Kept here, not only on `_pcd`, so they survive the cloud being replaced (non-inplace update)
+        geometry::lighting_mode _lighting{ geometry::lighting_mode::lit };
+        geometry::pcd_object::material_t _material;
+
     private:
+        /// Applies the lighting mode and material settings to `_pcd`.
+        void _apply_material()
+        {
+            if (!_pcd) { return; }
+            _pcd->set_lighting_mode(_lighting);
+            _pcd->material = _material;
+        }
+
         /// Builds a `colorize_options` from the current `_colorize` settings.
         geometry::colorize_options _build_colorize_options() const
         {
@@ -290,6 +302,11 @@ namespace demo::scene
             _pcd_colors_original = _pcd->colors;
             // Default the distance colorize reference to the point cloud center.
             _colorize.reference_point = _pcd->get_center();
+            // Lit needs point normals, so a cloud loaded without them starts unlit.
+            if (!_pcd->has_normals()) {
+                _lighting = geometry::lighting_mode::unlit;
+            }
+            this->_apply_material();
 
             _pcd_axis_frame = geometry::mesh_object::create_coordinate_frame(0.5f);
             _pcd_axis_frame->transform_in_parent(offset_Tr);
@@ -315,6 +332,7 @@ namespace demo::scene
                 {
                     this->get_scene()->remove_geometry(_pcd);
                     _pcd = new_pcd;
+                    this->_apply_material(); // the replacement starts with the loaded cloud's lighting mode and material
                     this->get_scene()->add_geometry(_pcd);
                 }
 
@@ -366,6 +384,42 @@ namespace demo::scene
             ImGui::Separator();
 
             ImGui::Checkbox("Inplace update", &_inplace_update);
+
+            ImGui::Separator();
+            ImGui::TextUnformatted("Material");
+            {
+                using lighting_mode = geometry::lighting_mode;
+                bool material_changed{ false };
+
+                // Lighting mode (lit / unlit). Lit needs point normals, so a cloud without them stays unlit.
+                const char* const lighting_items[] = { "Lit", "Unlit" };
+                int lighting_idx = (_lighting == lighting_mode::unlit) ? 1 : 0;
+                ImGui::BeginDisabled(!_pcd || !_pcd->has_normals());
+                if (ImGui::Combo("Lighting", &lighting_idx, lighting_items, IM_COUNTOF(lighting_items))) {
+                    _lighting = (lighting_idx == 1) ? lighting_mode::unlit : lighting_mode::lit;
+                    material_changed = true;
+                }
+                ImGui::EndDisabled();
+
+                // Phong material, only meaningful when lit
+                if (_lighting == lighting_mode::lit) {
+                    material_changed |= ImGui::DragFloat("Ambient", &_material.ambient_intensity, 0.01f, 0.0f, 4.0f);
+                    material_changed |= ImGui::DragFloat("Diffuse", &_material.diffuse_intensity, 0.01f, 0.0f, 4.0f);
+                    material_changed |= ImGui::DragFloat("Specular", &_material.specular_intensity, 0.01f, 0.0f, 4.0f);
+                    int shininess = static_cast<int>(_material.shininess);
+                    if (ImGui::SliderInt("Shininess", &shininess, 1, 256)) {
+                        _material.shininess = static_cast<uint16_t>(shininess);
+                        material_changed = true;
+                    }
+                }
+
+                // Alpha works in both modes. Below 1.0 the points go through the transparent pass.
+                material_changed |= ImGui::DragFloat("Alpha", &_material.alpha, 0.01f, 0.0f, 1.0f);
+
+                if (material_changed) {
+                    this->_apply_material();
+                }
+            }
 
             ImGui::Separator();
             ImGui::TextUnformatted("Colorize");

@@ -229,7 +229,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::vertex) {
                     continue;
                 }
@@ -311,7 +311,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::vertex) {
                     continue;
                 }
@@ -393,7 +393,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::vertex) {
                     continue;
                 }
@@ -490,7 +490,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::texture) {
                     continue;
                 }
@@ -585,7 +585,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::texture) {
                     continue;
                 }
@@ -680,7 +680,7 @@ namespace triengine::renderer
                 }
 
                 if (!object->is_visible() ||
-                    object->get_lighting_mode() != geometry::mesh_object::lighting_mode::lit ||
+                    object->get_lighting_mode() != geometry::lighting_mode::lit ||
                     object->get_shading_mode() != geometry::mesh_object::shading_mode::texture) {
                     continue;
                 }
@@ -812,7 +812,7 @@ namespace triengine::renderer
             }
 
             if (!object->is_visible() ||
-                object->get_lighting_mode() != geometry::mesh_object::lighting_mode::unlit ||
+                object->get_lighting_mode() != geometry::lighting_mode::unlit ||
                 object->get_shading_mode() != geometry::mesh_object::shading_mode::vertex) {
                 continue;
             }
@@ -921,7 +921,7 @@ namespace triengine::renderer
             }
 
             if (!object->is_visible() ||
-                object->get_lighting_mode() != geometry::mesh_object::lighting_mode::unlit ||
+                object->get_lighting_mode() != geometry::lighting_mode::unlit ||
                 object->get_shading_mode() != geometry::mesh_object::shading_mode::texture) {
                 continue;
             }

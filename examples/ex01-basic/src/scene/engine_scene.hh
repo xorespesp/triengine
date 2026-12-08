@@ -86,7 +86,7 @@ namespace demo::scene
         {
             ImGui::Text("engine scene gui!");
 
-            using lighting_mode = geometry::mesh_object::lighting_mode;
+            using lighting_mode = geometry::lighting_mode;
             auto* const mat = _engine_mesh->get_vertex_shading_material();
 
             // Lighting mode (lit / unlit)

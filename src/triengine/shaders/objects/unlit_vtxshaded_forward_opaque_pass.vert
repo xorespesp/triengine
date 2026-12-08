@@ -1,5 +1,5 @@
 // Unlit Vertex-Shaded Object Vertex Shader (forward opaque pass)
-// Used by mesh_renderer
+// Used by mesh_renderer and pcd_renderer
 
 ////////////////////////////////////////////
 // shader inputs

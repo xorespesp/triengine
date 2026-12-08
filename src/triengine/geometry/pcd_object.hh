@@ -72,6 +72,8 @@ namespace triengine::geometry
         material_t material;
 
     private:
+        lighting_mode _lighting_mode{ lighting_mode::lit };
+
         void clone_impl(geometry_object_base& clone_dst) const override
         {
             auto& clone_to = dynamic_cast<std::decay_t<decltype(*this)>&>(clone_dst);
@@ -79,6 +81,7 @@ namespace triengine::geometry
             clone_to.normals = this->normals;
             clone_to.colors = this->colors;
             clone_to.material = this->material;
+            clone_to._lighting_mode = this->_lighting_mode;
             clone_to.set_visible(this->is_visible());
             clone_to.set_model(this->get_model());
             clone_to.mark_dirty();
@@ -103,6 +106,14 @@ namespace triengine::geometry
             return std::fabs(1.0f - std::clamp(material.alpha, 0.0f, 1.0f)) < std::numeric_limits<float>::epsilon();
         }
 
+        lighting_mode get_lighting_mode() const noexcept {
+            return _lighting_mode;
+        }
+
+        void set_lighting_mode(lighting_mode mode) noexcept {
+            _lighting_mode = mode;
+        }
+
         /// Returns `true` if the point cloud contains point normals.
         bool has_normals() const noexcept {
             return !points.empty() && points.size() == normals.size();
@@ -113,7 +124,7 @@ namespace triengine::geometry
             return !points.empty() && points.size() == colors.size();
         }
 
-        /// Clears everything except the material, model and visibility.
+        /// Clears everything except the material, lighting mode, model and visibility.
         void clear();
 
         void paint_uniform_color(const color3_f32& color);

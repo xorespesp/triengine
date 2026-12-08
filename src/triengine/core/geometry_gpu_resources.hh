@@ -64,6 +64,7 @@ namespace triengine::core
         GLuint vao{};
         GLuint vbo{};
         GLsizei num_vertices{}; /// of the last upload
+        bool has_normals{}; /// of the last upload
 
     public:
         pcd_geometry_gpu_rsrc();

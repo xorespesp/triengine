@@ -16,7 +16,14 @@ namespace triengine::geometry
         lineset,
         skeleton,
     };
-    
+
+    /// Whether scene lighting is applied to the base color.
+    enum class lighting_mode
+    {
+        lit, /// base color is shaded by scene lights (needs normals)
+        unlit /// scene lighting is not applied to the base color (except for fog)
+    };
+
     class geometry_object_base
     {
     private:

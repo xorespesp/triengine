@@ -437,7 +437,7 @@ namespace demo
                 // 3D mode: full material (lighting, phong-when-lit, alpha).
                 ImGui::TextUnformatted("3D Screen Quad");
 
-                using lighting_mode = triengine::geometry::mesh_object::lighting_mode;
+                using lighting_mode = triengine::geometry::lighting_mode;
                 auto* const mat = _quad3d->get_texture_shading_material();
 
                 const char* const lighting_items[] = { "Lit", "Unlit" };
@@ -633,7 +633,7 @@ namespace demo
         screen3d_scene.add_geometry(_screen3d_quad);
 
         _screen2d_quad = _create_screen_quad_mesh(_screen_tex_handle, specular_tex);
-        _screen2d_quad->set_lighting_mode(triengine::geometry::mesh_object::lighting_mode::unlit);
+        _screen2d_quad->set_lighting_mode(triengine::geometry::lighting_mode::unlit);
         screen2d_scene.add_geometry(_screen2d_quad);
 
         // Overlay scene: a lit box drawn over the background image. Use the shared texture as

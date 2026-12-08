@@ -633,8 +633,9 @@ namespace triengine::core
             _light_source_renderer.render(render_ctx);
             _lineset_renderer.render(render_ctx, scn.get_lineset_geometries());
 
-            // Unlit opaque meshes: rendered here (not in the deferred geometry pass) so
+            // Unlit opaque meshes and point clouds: rendered here (not in the deferred geometry pass) so
             // they bypass lighting entirely while still depth-interacting with lit geometry.
+            _pcd_renderer.render(render_ctx, scn.get_pcd_geometries());
             _mesh_renderer.render(render_ctx,
                 renderer::mesh_renderer::render_mode_type::unlit_shaded_surfaces,
                 scn.get_mesh_geometries()

@@ -102,7 +102,7 @@ namespace scene
             mat->specular_map = specular_map;
 
             // The screen is flat, so show the texture as-is with no lighting.
-            quad->set_lighting_mode(triengine::geometry::mesh_object::lighting_mode::unlit);
+            quad->set_lighting_mode(triengine::geometry::lighting_mode::unlit);
 
             return quad;
         }

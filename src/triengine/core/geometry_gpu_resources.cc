@@ -282,11 +282,15 @@ namespace triengine::core
         if (positions.empty()) {
             GLCall(::glNamedBufferData(vbo, 0, nullptr, GL_DYNAMIC_DRAW));
             num_vertices = 0;
+            has_normals = false;
             return;
         }
 
         TRIENGINE_ASSERT(colors.size() == positions.size());
         TRIENGINE_ASSERT(normals.size() == positions.size() || normals.empty());
+
+        // Without normals the normal attribute reads the colors, so only unlit point clouds may leave them out
+        has_normals = !normals.empty();
 
         const GLsizei 
             positions_size_bytes = static_cast<GLsizei>(positions.size() * sizeof(position_value_type)),

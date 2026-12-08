@@ -1,5 +1,5 @@
 // Unlit Vertex-Shaded Object Fragment Shader (forward transparent pass)
-// Used by mesh_renderer
+// Used by mesh_renderer and pcd_renderer
 
 #include "../includes/MBOIT.glsl"
 

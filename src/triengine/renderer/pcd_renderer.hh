@@ -18,14 +18,18 @@ namespace triengine::renderer
 
         // Renderer resources
         core::gl_context* _glctx{ nullptr };
-        core::shader_program 
-            _deferred_opaque_pass_shader, 
-            _forward_trans_pass_shader;
+        core::shader_program
+            _lit_deferred_opaque_pass_shader,
+            _lit_forward_trans_pass_shader,
+            _unlit_forward_opaque_pass_shader,
+            _unlit_forward_trans_pass_shader;
 
         // Per-object records of each draw loop, one vector per shader program
         std::optional<phong_shaded_object_storage_vector>
-            _deferred_opaque_pass_records,
-            _forward_trans_pass_records;
+            _lit_deferred_opaque_pass_records,
+            _lit_forward_trans_pass_records,
+            _unlit_forward_opaque_pass_records,
+            _unlit_forward_trans_pass_records;
 
         // A draw collected by a draw loop, after its record is written
         struct draw_item {
@@ -49,6 +53,15 @@ namespace triengine::renderer
             const std::list<std::shared_ptr<geometry::pcd_object>>& render_obj_list,
             pred_callback_type<geometry::pcd_object> predicate = nullptr,
             void* predicate_userdata = nullptr);
+
+    private:
+        void _render_objects(
+            const render_context& render_ctx,
+            const std::list<std::shared_ptr<geometry::pcd_object>>& render_objects,
+            geometry::lighting_mode lighting_mode,
+            pred_callback_type<geometry::pcd_object> predicate,
+            void* predicate_userdata
+        );
 
     };
 

@@ -34,13 +34,6 @@ namespace triengine::geometry
             texture /// Coloring by texture, requires texture uv coordinates (color information)
         };
 
-        /// Whether lighting is applied to the base color. Orthogonal to `shading_mode`.
-        enum class lighting_mode
-        {
-            lit, /// base color is shaded by scene lights
-            unlit /// scene lighting is not applied to the base color (except for fog)
-        };
-
         /// NOTE: Only used in vertex-shading mode
         struct vertex_shading_material
         {
