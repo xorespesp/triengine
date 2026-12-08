@@ -52,7 +52,7 @@ struct SimpleFogOptions
 {
     bool enabled;
     vec3 color; // fog color
-    float density; // fog density (0.0: no fog, higher value: den
+    float density; // fog density (0.0: no fog, higher value: denser fog)
     float startDist; // distance at which fog starts (from the camera)
 };
 

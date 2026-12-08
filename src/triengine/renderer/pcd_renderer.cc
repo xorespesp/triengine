@@ -29,8 +29,6 @@ namespace triengine::renderer
         // Context Settings
         //
 
-        GLCall(::glEnable(GL_PROGRAM_POINT_SIZE));
-
         const auto shader_ldr = glctx.get_shader_loader();
 
         // Create shader program
@@ -88,6 +86,7 @@ namespace triengine::renderer
         //GLCall(::glEnable(GL_DEPTH_TEST));
 
         // Update point size
+        // NOTE: Keep `GL_PROGRAM_POINT_SIZE` disabled. With it enabled, the size comes from `gl_PointSize`, which no shader writes (undefined).
         GLCall(::glPointSize(static_cast<GLfloat>(_point_size.value_or(1.0f/* default size */))));
 
         switch (render_ctx.curr_render_pass) {
