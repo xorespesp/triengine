@@ -32,16 +32,16 @@ namespace triengine::renderer
 
         // Create shader program
         _lit_vtxshaded_deferred_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_deferred_geom_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_deferred_geom_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_vtxshaded_deferred_geom_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_vtxshaded_deferred_geom_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_vtxshaded_deferred_opaque_pass_shader);
         verify_phong_shaded_object_block(_lit_vtxshaded_deferred_opaque_pass_shader);
         _lit_vtxshaded_deferred_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _lit_vtxshaded_forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_vtxshaded_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_vtxshaded_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_vtxshaded_forward_trans_pass_shader);
         verify_lighting_block(_lit_vtxshaded_forward_trans_pass_shader);
@@ -50,8 +50,8 @@ namespace triengine::renderer
         _lit_vtxshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _lit_vtxshaded_forward_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_vtxshaded_mesh_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_vtxshaded_overlay_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_vtxshaded_overlay_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_vtxshaded_forward_opaque_pass_shader);
         verify_lighting_block(_lit_vtxshaded_forward_opaque_pass_shader);
@@ -59,16 +59,16 @@ namespace triengine::renderer
         _lit_vtxshaded_forward_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _lit_texshaded_deferred_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_texshaded_mesh_deferred_geom_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_texshaded_mesh_deferred_geom_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_texshaded_deferred_geom_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_texshaded_deferred_geom_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_texshaded_deferred_opaque_pass_shader);
         verify_phong_shaded_object_block(_lit_texshaded_deferred_opaque_pass_shader);
         _lit_texshaded_deferred_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _lit_texshaded_forward_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_texshaded_mesh_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_texshaded_mesh_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_texshaded_overlay_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_texshaded_overlay_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_texshaded_forward_opaque_pass_shader);
         verify_lighting_block(_lit_texshaded_forward_opaque_pass_shader);
@@ -76,8 +76,8 @@ namespace triengine::renderer
         _lit_texshaded_forward_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
         
         _lit_texshaded_forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/lit_texshaded_mesh_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/lit_texshaded_mesh_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_texshaded_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_texshaded_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_lit_texshaded_forward_trans_pass_shader);
         verify_lighting_block(_lit_texshaded_forward_trans_pass_shader);
@@ -86,8 +86,8 @@ namespace triengine::renderer
         _lit_texshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _unlit_vtxshaded_forward_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/unlit_vtxshaded_mesh_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/unlit_vtxshaded_mesh_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/unlit_vtxshaded_forward_opaque_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/unlit_vtxshaded_forward_opaque_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_vtxshaded_forward_opaque_pass_shader);
         verify_lighting_block(_unlit_vtxshaded_forward_opaque_pass_shader);
@@ -95,8 +95,8 @@ namespace triengine::renderer
         _unlit_vtxshaded_forward_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _unlit_vtxshaded_forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/unlit_vtxshaded_mesh_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/unlit_vtxshaded_mesh_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/unlit_vtxshaded_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/unlit_vtxshaded_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_vtxshaded_forward_trans_pass_shader);
         verify_lighting_block(_unlit_vtxshaded_forward_trans_pass_shader);
@@ -105,8 +105,8 @@ namespace triengine::renderer
         _unlit_vtxshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _unlit_texshaded_forward_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/unlit_texshaded_mesh_forward_opaque_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/unlit_texshaded_mesh_forward_opaque_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/unlit_texshaded_forward_opaque_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/unlit_texshaded_forward_opaque_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_texshaded_forward_opaque_pass_shader);
         verify_lighting_block(_unlit_texshaded_forward_opaque_pass_shader);
@@ -114,8 +114,8 @@ namespace triengine::renderer
         _unlit_texshaded_forward_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _unlit_texshaded_forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/unlit_texshaded_mesh_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/unlit_texshaded_mesh_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/unlit_texshaded_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/unlit_texshaded_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_unlit_texshaded_forward_trans_pass_shader);
         verify_lighting_block(_unlit_texshaded_forward_trans_pass_shader);
@@ -124,9 +124,9 @@ namespace triengine::renderer
         _unlit_texshaded_forward_trans_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _normal_vis_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/obj_normal_vis.vert")->c_str() })
-            .attach_geometry_shader({ shader_ldr->load("objects/obj_normal_vis.geom")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/obj_normal_vis.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/normal_vis.vert")->c_str() })
+            .attach_geometry_shader({ shader_ldr->load("objects/normal_vis.geom")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/normal_vis.frag")->c_str() })
             .link();
         verify_camera_block(_normal_vis_shader);
         verify_phong_shaded_object_block(_normal_vis_shader);

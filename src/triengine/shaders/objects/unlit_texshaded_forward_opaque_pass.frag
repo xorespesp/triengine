@@ -1,4 +1,5 @@
-// Texture-Shaded Unlit Mesh Object Fragment Shader (forward opaque pass)
+// Unlit Texture-Shaded Object Fragment Shader (forward opaque pass)
+// Used by mesh_renderer
 
 ////////////////////////////////////////////
 // shader inputs

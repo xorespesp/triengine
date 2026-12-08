@@ -1,4 +1,5 @@
-// Vertex-Shaded Unlit Mesh Object Fragment Shader (forward transparent pass)
+// Unlit Texture-Shaded Object Fragment Shader (forward transparent pass)
+// Used by mesh_renderer
 
 #include "../includes/MBOIT.glsl"
 
@@ -8,7 +9,7 @@
 in VS_OUT
 {
     vec3 fragPosInView; // view-space fragment position (for fog & MBOIT weight)
-    vec3 fragColor; // fragment color
+    vec2 texCoords; // texture uv coordinate
     flat uint objectIndex; // index of the object's record in `u_phongShadedObjects`
 } fsi;
 
@@ -20,6 +21,7 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader uniforms
 ////////////////////////////////////////////
+layout(binding = 0) uniform sampler2D u_diffuseMap; // base color map (RGB)
 #include "../includes/phong_shaded_object_block.glsl" // u_phongShadedObjects
 
 // --- simple fog ---
@@ -35,8 +37,8 @@ void main()
         return;
     }
 
-    // Unlit, so scene lighting is not applied to the interpolated vertex color (except for fog)
-    const vec3 baseColor = fsi.fragColor;
+    // Unlit, so scene lighting is not applied to the base color (except for fog)
+    const vec3 baseColor = texture(u_diffuseMap, fsi.texCoords).rgb;
 
     // --- simple fog ---
     const vec3 resultColor = applySimpleFog(u_simpleFog, baseColor, fsi.fragPosInView);

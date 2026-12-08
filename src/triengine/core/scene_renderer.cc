@@ -172,7 +172,7 @@ namespace triengine::core
 
         _overlay_composite_shader
             .attach_vertex_shader({ shader_ldr->load("screenspace/screen_quad.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("screenspace/overlay_pass.frag")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("screenspace/overlay_composite_pass.frag")->c_str() })
             .link();
 
         _smaa_edge_detect_shader

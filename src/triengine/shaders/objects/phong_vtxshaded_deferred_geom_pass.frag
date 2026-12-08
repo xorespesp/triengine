@@ -1,4 +1,5 @@
-// Vertex-Shaded Mesh Object Fragment Shader (deferred geometry pass)
+// Phong Vertex-Shaded Object Fragment Shader (deferred geometry pass)
+// Used by mesh_renderer and pcd_renderer
 
 ////////////////////////////////////////////
 // shader inputs

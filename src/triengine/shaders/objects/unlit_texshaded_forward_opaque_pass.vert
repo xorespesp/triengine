@@ -1,4 +1,5 @@
-// Texture-Shaded Unlit Mesh Object Vertex Shader (forward transparent pass)
+// Unlit Texture-Shaded Object Vertex Shader (forward opaque pass)
+// Used by mesh_renderer
 
 ////////////////////////////////////////////
 // shader inputs
@@ -11,9 +12,8 @@ layout(location = 2) in vec2 vsi_texCoords; // texture uv coordinate (location 1
 ////////////////////////////////////////////
 out VS_OUT
 {
-    vec3 fragPosInView; // view-space fragment position (for fog & MBOIT weight)
+    vec3 fragPosInView; // view-space fragment position
     vec2 texCoords; // texture uv coordinate
-    flat uint objectIndex; // index of the object's record in `u_phongShadedObjects`
 } vso;
 
 ////////////////////////////////////////////
@@ -28,6 +28,5 @@ void main()
 
     vso.fragPosInView = vec3(u_view * (model * vec4(vsi_vertPos, 1.0)));
     vso.texCoords = vsi_texCoords;
-    vso.objectIndex = gl_BaseInstance;
     gl_Position = u_proj * vec4(vso.fragPosInView, 1.0);
 }

@@ -1,4 +1,5 @@
-// Vertex-Shaded Mesh Object Fragment Shader (forward transparent pass)
+// Phong Vertex-Shaded Object Fragment Shader (forward transparent pass)
+// Used by mesh_renderer and pcd_renderer
 
 #define USE_BLINN_PHONG_SHADING 1
 //#define DISABLE_TWO_SIDED_LIGHTING 1

@@ -1,7 +1,9 @@
-// Texture-Shaded Mesh Object Vertex Shader (forward opaque pass)
+// Phong Texture-Shaded Object Fragment Shader (forward transparent pass)
+// Used by mesh_renderer
 
 #define USE_BLINN_PHONG_SHADING 1
 //#define DISABLE_TWO_SIDED_LIGHTING 1
+#include "../includes/MBOIT.glsl"
 
 ////////////////////////////////////////////
 // shader inputs
@@ -17,7 +19,7 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-out vec4 fso_fragColor;
+// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -36,6 +38,13 @@ layout(binding = 1) uniform sampler2D u_specularMap; // specular color map (gray
 void main()
 {
     PhongShadedObjectMaterial material = u_phongShadedObjects.elements[fsi.objectIndex].material;
+    float alpha = u_phongShadedObjects.elements[fsi.objectIndex].alpha;
+
+    // MBOIT moment pass: no shading needed.
+    if (isMboitMomentPass()) {
+        writeMboitMomentPass(alpha, -fsi.fragPosInView.z);
+        return;
+    }
 
     ////////////////////////////////////////////////////////////////////
     // Forward Lighting pass
@@ -85,13 +94,15 @@ void main()
     if (!u_dirLight.enabled && !u_pointLight.enabled) {
         resultColor = diffuseMapColor;
     }
-  
+    
     // --- simple fog ---
     resultColor.rgb = applySimpleFog(u_simpleFog, resultColor.rgb, fsi.fragPosInView);
 
     ////////////////////////////////////////////////////////////////////
-    // Output
+    // MBOIT color pass
     ////////////////////////////////////////////////////////////////////
 
-    fso_fragColor = vec4(resultColor, 1.0/* alpha */);
+	const vec4 blendColor = vec4(resultColor, alpha);
+    
+    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
 }

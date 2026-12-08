@@ -1,4 +1,5 @@
-// Pointcloud Object Vertex Shader (forward transparent pass)
+// Phong Vertex-Shaded Object Vertex Shader (forward transparent pass)
+// Used by mesh_renderer and pcd_renderer
 
 ////////////////////////////////////////////
 // shader inputs
@@ -30,7 +31,7 @@ void main()
 
     vso.fragPosInView = vec3(u_view * (object.model * vec4(vsi_vertPos, 1.0)));
     vso.fragNormalInView = mat3(u_view) * (object.normalMatrixInWorld * vsi_vertNormal);
-	vso.fragColor = vsi_vertColor;
+    vso.fragColor = vsi_vertColor;
     vso.objectIndex = gl_BaseInstance;
 
     gl_Position = u_proj * vec4(vso.fragPosInView, 1.0);

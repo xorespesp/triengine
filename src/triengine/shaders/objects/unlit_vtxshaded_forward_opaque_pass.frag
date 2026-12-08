@@ -1,4 +1,5 @@
-// Vertex-Shaded Unlit Mesh Object Fragment Shader (forward opaque pass)
+// Unlit Vertex-Shaded Object Fragment Shader (forward opaque pass)
+// Used by mesh_renderer
 
 ////////////////////////////////////////////
 // shader inputs

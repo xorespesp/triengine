@@ -34,17 +34,18 @@ namespace triengine::renderer
         const auto shader_ldr = glctx.get_shader_loader();
 
         // Create shader program
+        // NOTE: Same shaders as vertex-shaded Phong meshes. Only the draw call (GL_POINTS) differs.
         _deferred_opaque_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/pcd_deferred_geom_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/pcd_deferred_geom_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_vtxshaded_deferred_geom_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_vtxshaded_deferred_geom_pass.frag")->c_str() })
             .link();
         verify_camera_block(_deferred_opaque_pass_shader);
         verify_phong_shaded_object_block(_deferred_opaque_pass_shader);
         _deferred_opaque_pass_records.emplace(kPhongShadedObjectBlockBindingPointIndex);
 
         _forward_trans_pass_shader
-            .attach_vertex_shader({ shader_ldr->load("objects/pcd_forward_trans_pass.vert")->c_str() })
-            .attach_fragment_shader({ shader_ldr->load("objects/pcd_forward_trans_pass.frag")->c_str() })
+            .attach_vertex_shader({ shader_ldr->load("objects/phong_vtxshaded_forward_trans_pass.vert")->c_str() })
+            .attach_fragment_shader({ shader_ldr->load("objects/phong_vtxshaded_forward_trans_pass.frag")->c_str() })
             .link();
         verify_camera_block(_forward_trans_pass_shader);
         verify_lighting_block(_forward_trans_pass_shader);

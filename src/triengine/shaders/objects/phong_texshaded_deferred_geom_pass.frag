@@ -1,4 +1,5 @@
-// Texture-Shaded Mesh Object Vertex Shader (deferred geometry pass)
+// Phong Texture-Shaded Object Fragment Shader (deferred geometry pass)
+// Used by mesh_renderer
 
 ////////////////////////////////////////////
 // shader inputs
