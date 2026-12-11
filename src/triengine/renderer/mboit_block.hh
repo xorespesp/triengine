@@ -25,8 +25,8 @@ namespace triengine::renderer
     // `u_mboitPass`: the transparent objects are drawn once for each, in this order.
     enum class mboit_pass : int32_t
     {
-        moment = 0, // sums how much is absorbed at which depth
-        color = 1,  // blends the colors, weighted by those sums
+        moment = 0,      // sums how much is absorbed at which depth
+        transparent = 1, // blends the colors, weighted by those sums
     };
 
     // `layout(std140) uniform` of `MboitBlock`

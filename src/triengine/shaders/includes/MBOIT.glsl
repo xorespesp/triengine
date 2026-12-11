@@ -1,26 +1,27 @@
-// Moment-based OIT, included by every fragment shader of the transparent pass. The objects are drawn twice:
+// Moment-based OIT, included by every fragment shader that draws transparent objects. They are drawn twice:
 //   1. moment pass: sums, per pixel, how much is absorbed at which depth
-//   2. color pass: weighs each fragment by the transmittance in front of it (from those sums), blends as WBOIT does
+//   2. transparent pass: adds up the colors, each weighted by the transmittance in front of it (from those sums)
 //
 // Ref: Munstermann et al., "Moment-Based Order-Independent Transparency" (I3D 2018)
+//      https://momentsingraphics.de/I3D2018.html
+//      https://momentsingraphics.de/Media/I3D2018/Muenstermann2018-MBOITCode.zip (MomentOIT.hlsli, MomentMath.hlsli)
 //      McGuire and Bavoil, "Weighted Blended Order-Independent Transparency" (JCGT 2013)
 //
 // See: `renderer::mboit_block` (renderer/mboit_block.hh)
 layout(std140, binding = 2) uniform MboitBlock
 {
-    int u_mboitPass;            // 0: moment pass, 1: color pass
+    int u_mboitPass;            // 0: moment pass, 1: transparent pass
     float u_mboitLogNear;       // ln(near plane distance)
     float u_mboitInvLogRange;   // 1 / (ln(far) - ln(near))
 };
 
-// Sums of the moment pass, read in the color pass.
-layout(binding = 14) uniform sampler2D u_mboitMoment0; // total absorbance
-layout(binding = 15) uniform sampler2D u_mboitMoments; // absorbance times depth^1..4
+// Sums of the moment pass, read in the transparent pass.
+layout(binding = 14) uniform sampler2D u_mboitMoment0; // moment b0, total blocking
+layout(binding = 15) uniform sampler2D u_mboitMoments; // moment b1..b4, depths of the blocking
 
-layout(location = 0) out vec4 fso_accum;    // color pass: weighted color, weighted alpha
-layout(location = 1) out float fso_reveal;  // color pass: alpha
-layout(location = 2) out float fso_moment0; // moment pass
-layout(location = 3) out vec4 fso_moments;  // moment pass
+layout(location = 0) out vec4 fso_accum;    // transparent pass: weighted color, weighted alpha
+layout(location = 1) out float fso_moment0; // moment pass: moment b0, total blocking (same role as WBOIT's reveal buffer)
+layout(location = 2) out vec4 fso_moments;  // moment pass: moment b1..b4, depths of the blocking
 
 // An alpha of 1 would absorb without bound.
 const float kMboitMaxAbsorbance = 10.0;
@@ -49,6 +50,7 @@ float mboitWarpDepth(float viewSpaceDist)
 }
 
 // Moment pass: call it instead of shading the fragment.
+// Ref: `generateMoments()` of MomentOIT.hlsli
 void writeMboitMomentPass(float alpha, float viewSpaceDist/* linear eye-space distance, e.g. -fragPosInView.z */)
 {
     const float absorbance = mboitAbsorbance(alpha);
@@ -58,7 +60,6 @@ void writeMboitMomentPass(float alpha, float viewSpaceDist/* linear eye-space di
     fso_moment0 = absorbance;
     fso_moments = vec4(depth, depth2, depth2 * depth, depth2 * depth2) * absorbance;
     fso_accum = vec4(0.0);
-    fso_reveal = 0.0;
 }
 
 // Transmittance in front of `depth`, from four power moments `b` of the absorbance over depth.
@@ -66,6 +67,8 @@ void writeMboitMomentPass(float alpha, float viewSpaceDist/* linear eye-space di
 //
 // The moments are matched by absorbance placed at three depths, one of them `depth` itself;
 // what lies in front of `depth` is then summed up.
+//
+// Ref: `computeTransmittanceAtDepthFrom4PowerMoments()` of MomentMath.hlsli
 float mboitTransmittanceFromMoments(float b0, vec4 b, float depth)
 {
     b = mix(b, vec4(0.0, 0.375, 0.0, 0.375), kMboitMomentBias);
@@ -103,8 +106,9 @@ float mboitTransmittanceFromMoments(float b0, vec4 b, float depth)
     return isnan(transmittance) ? 1.0 : clamp(transmittance, 0.0, 1.0);
 }
 
-// Color pass: call it with the shaded fragment.
-void writeMboitColorPass(vec4 blendColor/* not premultiplied */, float viewSpaceDist)
+// Transparent pass: call it with the shaded fragment.
+// Ref: `resolveMoments()` of MomentOIT.hlsli
+void writeMboitTransparentPass(vec4 blendColor/* not premultiplied */, float viewSpaceDist)
 {
     const ivec2 pixel = ivec2(gl_FragCoord.xy);
     const float b0 = texelFetch(u_mboitMoment0, pixel, 0).r;
@@ -121,7 +125,6 @@ void writeMboitColorPass(vec4 blendColor/* not premultiplied */, float viewSpace
     weight = max(weight, 1e-20); // a fragment behind everything still counts for something
 
     fso_accum = vec4(blendColor.rgb * blendColor.a, blendColor.a) * weight;
-    fso_reveal = blendColor.a;
     fso_moment0 = 0.0;
     fso_moments = vec4(0.0);
 }

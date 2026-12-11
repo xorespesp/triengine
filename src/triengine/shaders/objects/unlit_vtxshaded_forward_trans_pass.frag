@@ -16,7 +16,7 @@ in VS_OUT
 ////////////////////////////////////////////
 // shader outputs
 ////////////////////////////////////////////
-// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
+// fso_accum, fso_moment0, ...: declared in MBOIT.glsl
 
 ////////////////////////////////////////////
 // shader uniforms
@@ -43,10 +43,10 @@ void main()
     const vec3 resultColor = applySimpleFog(u_simpleFog, baseColor, fsi.fragPosInView);
 
     ////////////////////////////////////////////////////////////////////
-    // MBOIT color pass
+    // MBOIT transparent pass
     ////////////////////////////////////////////////////////////////////
 
     const vec4 blendColor = vec4(resultColor, alpha);
 
-    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
+    writeMboitTransparentPass(blendColor, -fsi.fragPosInView.z);
 }

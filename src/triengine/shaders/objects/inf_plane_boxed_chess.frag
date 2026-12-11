@@ -26,7 +26,7 @@ in VS_OUT
 // shader outputs
 ////////////////////////////////////////////
 #if MBOIT_ENABLED
-// fso_accum, fso_reveal, ...: declared in MBOIT.glsl
+// fso_accum, fso_moment0, ...: declared in MBOIT.glsl
 #else  // ^^^ MBOIT_ENABLED ^^^ / VVV !MBOIT_ENABLED VVV
 out vec4 fso_fragColor;
 #endif // ^^^ !MBOIT_ENABLED ^^^
@@ -163,12 +163,12 @@ void main()
 #if MBOIT_ENABLED
 
     ////////////////////////////////////////////////////////////////////
-    // MBOIT color pass
+    // MBOIT transparent pass
     ////////////////////////////////////////////////////////////////////
 
 	const vec4 blendColor = resultColor;
     
-    writeMboitColorPass(blendColor, -fsi.fragPosInView.z);
+    writeMboitTransparentPass(blendColor, -fsi.fragPosInView.z);
 
 #else  // ^^^ MBOIT_ENABLED ^^^ / VVV !MBOIT_ENABLED VVV
 

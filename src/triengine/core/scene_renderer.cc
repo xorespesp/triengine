@@ -362,9 +362,8 @@ namespace triengine::core
                 {
                     GL_RGBA16F/* GL_COLOR_ATTACHMENT0: MBOIT opaque color buffer, used in MBOIT opaque pass */,
                     GL_RGBA32F/* GL_COLOR_ATTACHMENT1: MBOIT accum color buffer, used in MBOIT transparent pass */,
-                    GL_R8     /* GL_COLOR_ATTACHMENT2: MBOIT reveal color buffer, used in MBOIT transparent pass */,
-                    GL_R32F   /* GL_COLOR_ATTACHMENT3: MBOIT total absorbance, used in MBOIT transparent pass */,
-                    GL_RGBA32F/* GL_COLOR_ATTACHMENT4: MBOIT absorbance moments, used in MBOIT transparent pass */
+                    GL_R32F   /* GL_COLOR_ATTACHMENT2: MBOIT moment b0 buffer, total blocking, written in MBOIT moment pass (same role as WBOIT's reveal buffer) */,
+                    GL_RGBA32F/* GL_COLOR_ATTACHMENT3: MBOIT moment b1..b4 buffer, depths of the blocking, written in MBOIT moment pass */
                 },
                 GL_DEPTH24_STENCIL8,
                 frame_width_pixels,
@@ -548,9 +547,8 @@ namespace triengine::core
         const auto
             * mboit_opaque_color_attach = _mboit_fb.color_attachment(0),
             * mboit_accum_color_attach = _mboit_fb.color_attachment(1),
-            * mboit_reveal_color_attach = _mboit_fb.color_attachment(2),
-            * mboit_moment0_color_attach = _mboit_fb.color_attachment(3),
-            * mboit_moments_color_attach = _mboit_fb.color_attachment(4);
+            * mboit_moment0_color_attach = _mboit_fb.color_attachment(2), // same role as WBOIT's reveal buffer
+            * mboit_moments_color_attach = _mboit_fb.color_attachment(3);
 
         // ---------------------------------------------------------------------------------
         // 3) Forward pass
@@ -650,13 +648,13 @@ namespace triengine::core
             }
 
             //
-            // MBOIT transparent pass start
+            // MBOIT passes start (a moment pass, then a transparent pass)
             //
 
             render_ctx.curr_render_pass = renderer::render_pass_type::forward_transparent_pass;
 
             // The transparent objects are drawn twice (see MBOIT.glsl):
-            // the moment pass sums how much is absorbed at which depth, and the color pass
+            // the moment pass sums how much is absorbed at which depth, and the transparent pass
             // blends the colors, each fragment weighted by what those sums say is in front of it.
             const auto draw_transparent_objects = [this, &render_ctx, &scn, &scn_render_config] {
                 _pcd_renderer.render(render_ctx, scn.get_pcd_geometries());
@@ -679,9 +677,7 @@ namespace triengine::core
                 }
             };
 
-            static const vec4_f32
-                zero_fill_vec(0.0f, 0.0f, 0.0f, 0.0f),
-                reveal_fill_vec(1.0f, 1.0f, 1.0f, 1.0f);
+            static const vec4_f32 zero_fill_vec(0.0f, 0.0f, 0.0f, 0.0f);
 
             // configure render states (global state)
             GLCall(::glDepthMask(GL_FALSE)); // disable depth buffer writes
@@ -693,18 +689,17 @@ namespace triengine::core
             //
             {
                 // The draw buffer indices are the output locations of MBOIT.glsl.
-                constexpr std::array<GLenum, 4> curr_draw_buffers = {
+                constexpr std::array<GLenum, 3> curr_draw_buffers = {
                     GL_NONE,
-                    GL_NONE,
-                    GL_COLOR_ATTACHMENT3/* [2]: total absorbance buffer */,
-                    GL_COLOR_ATTACHMENT4/* [3]: absorbance moments buffer */
+                    GL_COLOR_ATTACHMENT2/* [1]: moment b0 buffer (same role as WBOIT's reveal buffer) */,
+                    GL_COLOR_ATTACHMENT3/* [2]: moment b1..b4 buffer */
                 };
                 GLCall(::glDrawBuffers(static_cast<GLsizei>(curr_draw_buffers.size()), curr_draw_buffers.data()));
 
+                GLCall(::glBlendFunci(1, GL_ONE, GL_ONE));
                 GLCall(::glBlendFunci(2, GL_ONE, GL_ONE));
-                GLCall(::glBlendFunci(3, GL_ONE, GL_ONE));
+                GLCall(::glClearBufferfv(GL_COLOR, 1, zero_fill_vec.data()));
                 GLCall(::glClearBufferfv(GL_COLOR, 2, zero_fill_vec.data()));
-                GLCall(::glClearBufferfv(GL_COLOR, 3, zero_fill_vec.data()));
 
                 // The two buffers are written here and must not be bound for reading meanwhile.
                 GLCall(::glBindTextureUnit(renderer::kMboitMoment0TextureUnit, 0));
@@ -715,30 +710,26 @@ namespace triengine::core
             }
 
             //
-            // MBOIT color pass
+            // MBOIT transparent pass
             //
             {
                 // Explicitly specifies that the drawing buffer of the
-                // currently bound framebuffer is an accum & reveal color buffer.
-                constexpr std::array<GLenum, 2> curr_draw_buffers = {
-                    GL_COLOR_ATTACHMENT1/* [0]: accum color buffer */,
-                    GL_COLOR_ATTACHMENT2/* [1]: reveal color buffer */
-                };
-                GLCall(::glDrawBuffers(static_cast<GLsizei>(curr_draw_buffers.size()), curr_draw_buffers.data()));
+                // currently bound framebuffer is the accum color buffer.
+                // (draw buffer 0 is the output location of `fso_accum` in MBOIT.glsl)
+                GLCall(::glDrawBuffer(GL_COLOR_ATTACHMENT1/* [0]: accum color buffer */));
 
+                // Additive, like the moment pass.
                 GLCall(::glBlendFunci(0/* index of the draw buffer; [0]: accum color buffer */, GL_ONE, GL_ONE));
-                GLCall(::glBlendFunci(1/* index of the draw buffer; [1]: reveal color buffer */, GL_ZERO, GL_ONE_MINUS_SRC_COLOR));
 
-                // clear accum & reveal color buffers
+                // clear accum color buffer
                 GLCall(::glClearBufferfv(GL_COLOR, 0/* index of the draw buffer; [0]: accum color buffer */, zero_fill_vec.data()));
-                GLCall(::glClearBufferfv(GL_COLOR, 1/* index of the draw buffer; [1]: reveal color buffer */, reveal_fill_vec.data()));
 
                 // IMPORTANT: 방금 쓴 moment 버퍼를 프레임버퍼에 붙어 있는 채로 읽으므로, 읽기 전에 쓰기 완료를 보장해야함!
                 GLCall(::glTextureBarrier());
                 GLCall(::glBindTextureUnit(renderer::kMboitMoment0TextureUnit, mboit_moment0_color_attach->buffer_id)); // u_mboitMoment0
                 GLCall(::glBindTextureUnit(renderer::kMboitMomentsTextureUnit, mboit_moments_color_attach->buffer_id)); // u_mboitMoments
 
-                _mboit_ubo->update(renderer::make_mboit_block(render_ctx, renderer::mboit_pass::color));
+                _mboit_ubo->update(renderer::make_mboit_block(render_ctx, renderer::mboit_pass::transparent));
                 draw_transparent_objects();
             }
 
@@ -759,7 +750,7 @@ namespace triengine::core
             _mboit_composite_shader.use();
 
             GLCall(::glBindTextureUnit(0, mboit_accum_color_attach->buffer_id)); // u_accum
-            GLCall(::glBindTextureUnit(1, mboit_reveal_color_attach->buffer_id)); // u_reveal
+            GLCall(::glBindTextureUnit(1, mboit_moment0_color_attach->buffer_id)); // u_moment0
 
             // draw screen quad to opaque color buffer
             GLCall(::glBindVertexArray(_vao_screen_quad));
